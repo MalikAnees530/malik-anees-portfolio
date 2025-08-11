@@ -1,0 +1,14 @@
+/* Footer */
+footer {
+    background: #005bb5;
+    color: #f0f5fb;
+    text-align: center;
+    padding: 34px 20px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-top: 90px;
+    border-top: 3px solid #003d80;
+    font-size: clamp(0.9rem, 2vw, 1rem);
+  }
+
+  
