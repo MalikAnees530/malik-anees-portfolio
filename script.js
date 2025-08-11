@@ -37,29 +37,33 @@ if (hamburger && navMenu) {
 const feedbackForm = document.querySelector('.feedback-form');
 if (feedbackForm) {
   feedbackForm.addEventListener('submit', async function (e) {
-    e.preventDefault(); // prevent immediate submission
+    e.preventDefault();
 
     const emailInput = document.getElementById('email').value.trim();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    // Step 1: Basic format validation
     if (!emailPattern.test(emailInput)) {
       alert('Please enter a valid email address format.');
       return;
     }
 
     try {
-      // Step 2: Abstract API verification
-      const apiKey = 'a2a99b2d6a0f479dbbcd8c8b257590a0'; // Replace with your actual API key
-      const response = await fetch(`https://emailvalidation.abstractapi.com/v1/?api_key=a2a99b2d6a0f479dbbcd8c8b257590a0&email=${encodeURIComponent(emailInput)}`);
+      const apiKey = 'a2a99b2d6a0f479dbbcd8c8b257590a0'; // your API key
+      const url = `https://emailvalidation.abstractapi.com/v1/?api_key=${apiKey}&email=${encodeURIComponent(emailInput)}`;
+
+      const response = await fetch(url);
       const data = await response.json();
 
-      if (!data.is_valid_format.value || !data.is_smtp_valid.value) {
-        alert('Please enter an existing email address.');
+      console.log('Validation API Response:', data);
+
+      const isFormatValid = data.is_valid_format?.value ?? false;
+      const isSMTPValid = data.is_smtp_valid?.value ?? false;
+
+      if (!isFormatValid || !isSMTPValid) {
+        alert('Please enter an existing, deliverable email address.');
         return;
       }
 
-      // Step 3: If all checks pass, submit the form
       feedbackForm.submit();
 
     } catch (error) {
