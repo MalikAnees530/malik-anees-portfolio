@@ -228,22 +228,44 @@ function openEmail() {
 <!-- Contact -->
 <section id="contact" class="container contact">
   <h2>Contact</h2>
-  <p><strong>Email:</strong> <a href="https://mail.google.com/mail/?view=cm&fs=1&to=noormalik56500@gmail.com" target="_blank">noormalik56500@gmail.com</a></p>
+  <p><strong>Email:</strong> <a href="#" onclick="openEmail()">noormalik56500@gmail.com</a></p>
   <p><strong>Github:</strong> <a href="https://github.com/noormalik33" target="_blank" rel="noopener noreferrer">github.com/noormalik33</a></p>
   <p><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/noormalik56500/" target="_blank" rel="noopener noreferrer">linkedin.com/in/noormalik56500</a></p>
   <p><strong>Location:</strong> Islamabad, Pakistan</p>
 </section>
 
+<script>
+function openEmail() {
+  if (/Mobi|Android/i.test(navigator.userAgent)) {
+    // Mobile → open default mail app in compose mode
+    window.location.href = 'mailto:noormalik56500@gmail.com';
+  } else {
+    // Desktop → open Gmail compose in browser
+    window.open('https://mail.google.com/mail/?view=cm&fs=1&to=noormalik56500@gmail.com', '_blank');
+  }
+}
+</script>
 
 <!-- Social Media -->
 <section id="social-media" class="container socialmedia">
   <h2>Social Media</h2>
-  <p><strong>Email:</strong> <a href="mailto:coreittech1@gmail.com">coreittech1@gmail.com</a></p>
+  <p><strong>Email:</strong> <a href="#" onclick="openEmailCoreIT()">coreittech1@gmail.com</a></p>
   <p><strong>YouTube:</strong> <a href="https://www.youtube.com/@CoreITTech1" target="_blank" rel="noopener noreferrer">CoreITTech1</a></p>
   <p><strong>Instagram:</strong> <a href="https://www.instagram.com/coreit.tech" target="_blank" rel="noopener noreferrer">@coreit.tech</a></p>
   <p><strong>Facebook:</strong> <a href="https://www.facebook.com/share/1AmgLDUnc9/" target="_blank" rel="noopener noreferrer">Facebook Page</a></p>
 </section>
 
+<script>
+function openEmailCoreIT() {
+  if (/Mobi|Android/i.test(navigator.userAgent)) {
+    // Mobile → open default mail app in compose mode
+    window.location.href = 'mailto:coreittech1@gmail.com';
+  } else {
+    // Desktop → open Gmail compose in browser
+    window.open('https://mail.google.com/mail/?view=cm&fs=1&to=coreittech1@gmail.com', '_blank');
+  }
+}
+</script>
 
  <!-- Feedback Section -->
  <section id="feedback" class="container">
