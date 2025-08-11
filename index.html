@@ -236,15 +236,19 @@ function openEmail() {
 
 <script>
 function openEmail() {
-  if (/Mobi|Android/i.test(navigator.userAgent)) {
-    // Mobile → open default mail app in compose mode
-    window.location.href = 'mailto:noormalik56500@gmail.com';
+  if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+    // Mobile → try Gmail app compose first, then fallback to mailto
+    window.location.href = 'googlegmail://co?to=noormalik56500@gmail.com';
+    setTimeout(function() {
+      window.location.href = 'mailto:noormalik56500@gmail.com';
+    }, 500);
   } else {
     // Desktop → open Gmail compose in browser
     window.open('https://mail.google.com/mail/?view=cm&fs=1&to=noormalik56500@gmail.com', '_blank');
   }
 }
 </script>
+
 
 <!-- Social Media -->
 <section id="social-media" class="container socialmedia">
