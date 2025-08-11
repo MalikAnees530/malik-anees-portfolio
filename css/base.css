@@ -1,14 +1,48 @@
-/* base.css */
 * {
-    box-sizing: border-box;
-  }
-  body {
-    margin: 0;
-    font-family: 'Open Sans', sans-serif;
-    background: #ffffff;
-    color: #1a2634;
-    line-height: 1.7;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    padding-top: 60px;
-  }
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: 'Open Sans', sans-serif;
+  background: #ffffff;
+  color: #1a2634;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding-top: 60px;
+}
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px;
+}
+.thank-you {
+  text-align: center;
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 20px;
+}
+.thank-you h2 {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  color: #005bb5; /* Blue color for "Thank You!" text */
+}
+.thank-you p {
+  font-size: 1.2rem;
+  margin-bottom: 30px;
+  color: #005bb5; /* Blue color for paragraph text */
+}
+.btn {
+  display: inline-block;
+  background: #005bb5; /* Blue background */
+  color: #ffffff; /* White text */
+  padding: 10px 20px;
+  text-decoration: none;
+  border-radius: 25px; /* Oval shape with larger radius */
+  font-weight: bold;
+  transition: background 0.3s ease;
+  box-shadow: 0 4px 6px rgba(0, 91, 181, 0.2); /* Subtle shadow for depth */
+}
+.btn:hover {
+  background: #003f87; /* Darker blue on hover */
+}
