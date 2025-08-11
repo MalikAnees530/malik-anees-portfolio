@@ -41,15 +41,28 @@
 </nav>
 
 
-  <!-- Hero Section with Banner -->
-  <div id="top" class="hero-container">
-    <img src="images/laptop.jpg" alt="Laptop Banner" class="hero-image" loading="lazy">
-    <div class="overlay-text">
-      <h1>Noor Malik</h1>
-      <p>IT Student</p>
-      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=noormalik56500@gmail.com" target="_blank" class="btn">Contact Me</a>
-    </div>
+<!-- Hero Section with Banner -->
+<div id="top" class="hero-container">
+  <img src="images/laptop.jpg" alt="Laptop Banner" class="hero-image" loading="lazy">
+  <div class="overlay-text">
+    <h1>Noor Malik</h1>
+    <p>IT Student</p>
+    <a href="#" class="btn" onclick="openEmail()">Contact Me</a>
   </div>
+</div>
+
+<script>
+function openEmail() {
+  if (/Mobi|Android/i.test(navigator.userAgent)) {
+    // Mobile → open in default mail app
+    window.location.href = 'mailto:noormalik56500@gmail.com';
+  } else {
+    // Desktop → open Gmail compose in browser
+    window.open('https://mail.google.com/mail/?view=cm&fs=1&to=noormalik56500@gmail.com', '_blank');
+  }
+}
+</script>
+
 
   <!-- About Me -->
   <section id="about" class="container">
