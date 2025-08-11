@@ -1,27 +1,48 @@
 // Smooth scroll for nav links
-document.querySelectorAll('nav ul li a[href^="#"]').forEach(link => {
+const navLinks = document.querySelectorAll('nav ul li a[href^="#"]');
+const navMenu = document.querySelector('nav ul');
+const hamburger = document.querySelector('.hamburger');
+
+navLinks.forEach(link => {
   link.addEventListener('click', e => {
     e.preventDefault();
+
     const targetId = link.getAttribute('href').substring(1);
     const targetElement = document.getElementById(targetId);
+
     if (targetElement) {
       window.scrollTo({
         top: targetElement.offsetTop - 58,
         behavior: 'smooth'
       });
-      document.querySelectorAll('nav ul li a').forEach(a => a.classList.remove('active'));
+
+      navLinks.forEach(a => a.classList.remove('active'));
       link.classList.add('active');
-      // Close mobile menu if open
-      document.querySelector('nav ul').classList.remove('active');
-      document.querySelector('.hamburger').textContent = '☰';
+
+      navMenu?.classList.remove('active');
+      if (hamburger) hamburger.textContent = '☰';
     }
   });
 });
 
 // Hamburger menu toggle
-document.querySelector('.hamburger').addEventListener('click', () => {
-  const navUl = document.querySelector('nav ul');
-  navUl.classList.toggle('active');
-  const hamburger = document.querySelector('.hamburger');
-  hamburger.textContent = navUl.classList.contains('active') ? '✕' : '☰';
-});
+if (hamburger && navMenu) {
+  hamburger.addEventListener('click', () => {
+    navMenu.classList.toggle('active');
+    hamburger.textContent = navMenu.classList.contains('active') ? '✕' : '☰';
+  });
+}
+
+// Feedback form email validation
+const feedbackForm = document.querySelector('.feedback-form');
+if (feedbackForm) {
+  feedbackForm.addEventListener('submit', function (e) {
+    const emailInput = document.getElementById('email').value.trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(emailInput)) {
+      alert('Please enter a valid email address.');
+      e.preventDefault();
+    }
+  });
+}

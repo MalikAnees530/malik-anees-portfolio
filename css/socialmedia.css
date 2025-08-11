@@ -1,0 +1,13 @@
+/* Social Media Links */
+#social-media a {
+    color: #0074d9;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  
+  #social-media a:hover {
+    color: #005bb5;
+    text-decoration: underline;
+  }
+  
