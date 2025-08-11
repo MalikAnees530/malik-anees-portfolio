@@ -33,16 +33,38 @@ if (hamburger && navMenu) {
   });
 }
 
-// Feedback form email validation
+// Feedback form email validation with Abstract API
 const feedbackForm = document.querySelector('.feedback-form');
 if (feedbackForm) {
-  feedbackForm.addEventListener('submit', function (e) {
+  feedbackForm.addEventListener('submit', async function (e) {
+    e.preventDefault(); // prevent immediate submission
+
     const emailInput = document.getElementById('email').value.trim();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+    // Step 1: Basic format validation
     if (!emailPattern.test(emailInput)) {
-      alert('Please enter a valid email address.');
-      e.preventDefault();
+      alert('Please enter a valid email address format.');
+      return;
+    }
+
+    try {
+      // Step 2: Abstract API verification
+      const apiKey = 'a2a99b2d6a0f479dbbcd8c8b257590a0'; // Replace with your actual API key
+      const response = await fetch(`https://emailvalidation.abstractapi.com/v1/?api_key=a2a99b2d6a0f479dbbcd8c8b257590a0&email=${encodeURIComponent(emailInput)}`);
+      const data = await response.json();
+
+      if (!data.is_valid_format.value || !data.is_smtp_valid.value) {
+        alert('Please enter an existing email address.');
+        return;
+      }
+
+      // Step 3: If all checks pass, submit the form
+      feedbackForm.submit();
+
+    } catch (error) {
+      console.error('Error validating email:', error);
+      alert('Unable to validate email at the moment. Please try again later.');
     }
   });
 }
