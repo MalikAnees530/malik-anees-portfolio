@@ -1,12 +1,42 @@
-
-/* Contact */
+/* Contact Links */
 .contact a {
-    color: #0074d9;
-    font-weight: 700;
-    text-decoration: none;
-    transition: color 0.3s ease;
+  color: #0074d9; /* Primary blue */
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.3s ease, transform 0.2s ease;
+  font-size: clamp(0.95rem, 2vw, 1.1rem); /* Responsive font size */
+}
+
+.contact a:hover {
+  color: #005bb5; /* Darker blue on hover */
+  text-decoration: underline;
+  transform: translateY(-1px); /* Subtle lift effect */
+}
+
+/* Optional spacing for multiple links */
+.contact a + a {
+  margin-left: clamp(12px, 2vw, 16px);
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 768px) {
+  .contact a {
+    font-size: clamp(0.9rem, 2.5vw, 1rem);
   }
-  .contact a:hover {
-    color: #005bb5;
-    text-decoration: underline;
+
+  .contact a + a {
+    margin-left: clamp(8px, 3vw, 12px);
   }
+}
+
+@media screen and (max-width: 480px) {
+  .contact a {
+    font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+  }
+
+  .contact a + a {
+    display: block; /* Stack links on small screens */
+    margin-left: 0;
+    margin-top: 8px;
+  }
+}

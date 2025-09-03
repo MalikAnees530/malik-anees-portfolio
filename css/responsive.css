@@ -1,4 +1,6 @@
-/* Responsive */
+/* Responsive Design */
+
+/* Laptops / Large Tablets */
 @media (max-width: 1024px) {
   nav {
     padding: 0 40px;
@@ -18,12 +20,13 @@
   }
 }
 
+/* Tablets / Medium Devices */
 @media (max-width: 768px) {
   nav {
-    padding: 0 30px;
+    padding: 0 25px;
   }
   nav ul {
-    gap: 18px;
+    gap: 16px;
   }
   nav .logo {
     padding-left: 0;
@@ -40,7 +43,7 @@
   }
   .container {
     margin: 60px auto;
-    padding: 30px 25px 50px;
+    padding: 25px 20px 45px;
   }
   .card h3 {
     font-size: clamp(1.3rem, 3vw, 1.6rem);
@@ -50,27 +53,29 @@
   }
 }
 
+/* Mobile Devices */
 @media (max-width: 480px) {
   nav {
-    padding: 0 20px;
+    padding: 0 15px;
     position: relative;
   }
   .hamburger {
-    display: block; /* show hamburger icon on mobile */
+    display: block;
   }
   nav ul {
-    display: none; /* hide menu by default on mobile */
+    display: none;
     flex-direction: column;
     position: absolute;
-    top: 60px; /* right below navbar */
+    top: 60px;
     left: 0;
     width: 100%;
     background: #005bb5;
     padding: 20px;
     gap: 10px;
+    z-index: 999;
   }
   nav ul.active {
-    display: flex; /* show menu when active */
+    display: flex;
   }
   nav ul li a {
     font-size: 0.9rem;
@@ -92,25 +97,43 @@
   }
   .grid {
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 15px;
+  }
+  .gallery {
+    gap: 15px;
   }
   .gallery img {
+    width: 100%;
     max-width: 100%;
-    width: auto;
   }
   .feedback-form button {
-    padding: 10px 20px;
     width: 100%;
+    padding: 10px 20px;
   }
   .container {
     padding: 20px 15px 40px;
   }
 }
 
+/* Small Mobile / Very Small Screens */
 @media (max-width: 360px) {
   .grid {
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   }
   .container {
-    padding: 20px 10px 30px;
+    padding: 15px 10px 30px;
+  }
+  .feedback-form input,
+  .feedback-form textarea {
+    font-size: clamp(0.8rem, 3vw, 0.9rem);
+  }
+  .feedback-form button {
+    font-size: clamp(0.8rem, 3vw, 0.9rem);
+  }
+  .overlay-text h1 {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+  }
+  .overlay-text p {
+    font-size: clamp(0.75rem, 2.5vw, 0.9rem);
   }
 }

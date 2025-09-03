@@ -1,7 +1,9 @@
 /* Hero Section */
 .hero-container {
   position: relative;
-  height: 650px;
+  height: 80vh; /* Use viewport height for responsive scaling */
+  min-height: 500px; /* Ensure minimum height */
+  max-height: 900px; /* Prevent too tall on large screens */
   overflow: hidden;
   border-bottom-left-radius: 40px;
   border-bottom-right-radius: 40px;
@@ -35,12 +37,14 @@
   padding: 0 20px;
   animation: fadeInUp 1s ease forwards;
   opacity: 0;
+  width: 90%; /* Ensure text fits smaller screens */
+  max-width: 700px;
 }
 
 .overlay-text h1 {
-  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-size: clamp(2rem, 6vw, 4.5rem);
   font-weight: 800;
-  letter-spacing: 3px;
+  letter-spacing: 2px;
   margin: 0 0 12px 0;
   text-transform: uppercase;
   line-height: 1.1;
@@ -49,7 +53,7 @@
 }
 
 .overlay-text .role {
-  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  font-size: clamp(1rem, 2vw, 1.4rem);
   font-weight: 600;
   color: #c6d9f8cc;
   margin-bottom: 12px;
@@ -57,21 +61,18 @@
 }
 
 .overlay-text .tagline {
-  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+  font-size: clamp(0.85rem, 1.8vw, 1.25rem);
   font-weight: 500;
   color: #d0e1ffcc;
   margin-bottom: 24px;
   line-height: 1.5;
-  max-width: 650px;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 /* Button */
 .btn {
   display: inline-block;
   margin-top: 20px;
-  padding: 16px 50px;
+  padding: clamp(12px, 1.5vw, 16px) clamp(30px, 4vw, 50px);
   background: #005bb5;
   color: #f0f5fb;
   border-radius: 40px;
@@ -81,7 +82,7 @@
   box-shadow: 0 0 30px rgba(0, 91, 181, 0.8);
   transition: all 0.3s ease;
   letter-spacing: 1.5px;
-  font-size: 0.95rem;
+  font-size: clamp(0.85rem, 1.2vw, 0.95rem);
   position: relative;
   overflow: hidden;
 }
@@ -112,31 +113,71 @@
 /* Fade-in Animation for Overlay Text */
 @keyframes fadeInUp {
   0% {
-      opacity: 0;
-      transform: translate(-50%, -55%);
+    opacity: 0;
+    transform: translate(-50%, -55%);
   }
   100% {
-      opacity: 1;
-      transform: translate(-50%, -50%);
+    opacity: 1;
+    transform: translate(-50%, -50%);
   }
 }
 
 /* Responsive Adjustments */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
+  .hero-container {
+    height: 70vh;
+  }
   .overlay-text h1 {
-      font-size: clamp(2.5rem, 7vw, 3.5rem);
+    font-size: clamp(2rem, 5.5vw, 4rem);
   }
-
   .overlay-text .role {
-      font-size: clamp(1rem, 2.2vw, 1.2rem);
+    font-size: clamp(0.95rem, 2vw, 1.3rem);
   }
-
   .overlay-text .tagline {
-      font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+    font-size: clamp(0.8rem, 1.7vw, 1.1rem);
   }
-
   .btn {
-      padding: 14px 36px;
-      font-size: 0.9rem;
+    padding: clamp(10px, 1.5vw, 14px) clamp(25px, 3vw, 36px);
+    font-size: clamp(0.8rem, 1.2vw, 0.9rem);
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-container {
+    height: 60vh;
+  }
+  .overlay-text h1 {
+    font-size: clamp(1.8rem, 6vw, 3rem);
+  }
+  .overlay-text .role {
+    font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+  }
+  .overlay-text .tagline {
+    font-size: clamp(0.75rem, 1.8vw, 1rem);
+  }
+  .btn {
+    padding: clamp(8px, 1.5vw, 12px) clamp(20px, 3vw, 28px);
+    font-size: clamp(0.75rem, 1.1vw, 0.85rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-container {
+    height: 55vh;
+    border-bottom-left-radius: 25px;
+    border-bottom-right-radius: 25px;
+  }
+  .overlay-text h1 {
+    font-size: clamp(1.5rem, 7vw, 2.5rem);
+  }
+  .overlay-text .role {
+    font-size: clamp(0.85rem, 2.5vw, 1rem);
+  }
+  .overlay-text .tagline {
+    font-size: clamp(0.7rem, 2vw, 0.95rem);
+  }
+  .btn {
+    padding: clamp(6px, 2vw, 10px) clamp(15px, 4vw, 22px);
+    font-size: clamp(0.7rem, 1.5vw, 0.8rem);
   }
 }

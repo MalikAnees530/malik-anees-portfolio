@@ -14,13 +14,26 @@ nav {
   height: 60px;
 }
 
+/* Logo */
+nav .logo {
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: #f0f5fb;
+  cursor: default;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding-left: 20px;
+}
+
+/* Nav Links */
 nav ul {
   list-style: none;
   display: flex;
   margin: 0;
   padding: 0;
   gap: 28px;
-  order: 1;
   flex-shrink: 0;
 }
 
@@ -43,23 +56,73 @@ nav ul li a.active {
   border-bottom: 2px solid #e76f51;
 }
 
-nav .logo {
-  font-weight: 700;
-  font-size: 1.4rem;
-  color: #f0f5fb;
-  cursor: default;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  order: 2;
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding-left: 20px;
-}
-
+/* Hamburger Icon */
 .hamburger {
   display: none;
   font-size: 1.5rem;
   color: #f0f5fb;
   cursor: pointer;
-  order: 0;
+}
+
+/* Responsive Navbar for tablets and mobile */
+@media screen and (max-width: 1024px) {
+  nav {
+    padding: 0 30px;
+  }
+  nav ul {
+    gap: 20px;
+  }
+  nav .logo {
+    font-size: 1.3rem;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  nav {
+    padding: 0 20px;
+  }
+
+  /* Show Hamburger */
+  .hamburger {
+    display: block;
+  }
+
+  nav ul {
+    position: fixed;
+    top: 60px;
+    left: -100%;
+    width: 100%;
+    height: calc(100vh - 60px);
+    background: #005bb5;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    transition: left 0.3s ease;
+    z-index: 999;
+  }
+
+  nav ul.active {
+    left: 0;
+  }
+
+  nav ul li a {
+    font-size: 1.2rem;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  nav .logo {
+    font-size: 1.1rem;
+    padding-left: 10px;
+  }
+
+  nav ul li a {
+    font-size: 1rem;
+    padding: 8px 6px;
+  }
+
+  nav ul {
+    gap: 30px;
+  }
 }

@@ -1,13 +1,41 @@
 /* Social Media Links */
+#social-media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(12px, 3vw, 20px); /* Responsive spacing */
+  justify-content: center;      /* Center on all screens */
+  margin: clamp(20px, 3vw, 40px) 0;
+}
+
 #social-media a {
-    color: #0074d9;
-    font-weight: 700;
-    text-decoration: none;
-    transition: color 0.3s ease;
+  color: #0074d9;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: clamp(0.85rem, 2vw, 1.1rem); /* Responsive font size */
+  transition: color 0.3s ease, transform 0.2s ease;
+}
+
+#social-media a:hover {
+  color: #005bb5;
+  text-decoration: underline;
+  transform: scale(1.05); /* subtle hover scaling */
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  #social-media {
+    gap: clamp(10px, 4vw, 16px);
   }
-  
-  #social-media a:hover {
-    color: #005bb5;
-    text-decoration: underline;
+  #social-media a {
+    font-size: clamp(0.8rem, 2.5vw, 1rem);
   }
-  
+}
+
+@media (max-width: 480px) {
+  #social-media {
+    gap: clamp(8px, 4vw, 12px);
+  }
+  #social-media a {
+    font-size: clamp(0.75rem, 3vw, 0.95rem);
+  }
+}

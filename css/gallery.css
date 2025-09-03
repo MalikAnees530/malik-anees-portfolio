@@ -1,30 +1,62 @@
-/* Gallery */
+/* Gallery Container */
 .gallery {
   display: flex;
   flex-wrap: wrap;
-  gap: 26px;
+  gap: clamp(16px, 3vw, 26px);
   justify-content: center;
-  margin-top: 22px;
+  margin-top: clamp(16px, 2vw, 22px);
 }
 
+/* Gallery Images */
 .gallery img {
   width: 100%;
-  max-width: 300px;
-  border-radius: 28px;
+  max-width: clamp(180px, 40vw, 300px);
+  border-radius: clamp(16px, 3vw, 28px);
   box-shadow: 0 14px 38px rgba(0, 91, 181, 0.28);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
+  object-fit: cover;
 }
 
+/* Hover Effect */
 .gallery img:hover {
   transform: scale(1.09);
   box-shadow: 0 20px 52px rgba(0, 91, 181, 0.45);
 }
 
-/* ✅ Apply only to the last certificate (internship letter) */
+/* Apply only to the last certificate (internship letter) */
 .gallery img:last-child {
-  height: 200px;        
+  height: clamp(140px, 20vw, 200px);  
   object-fit: contain;  
   background: #fff;     
-  padding: 6px;         
+  padding: clamp(4px, 1.5vw, 6px);   
+}
+
+/* Responsive Adjustments */
+@media screen and (max-width: 768px) {
+  .gallery {
+    gap: clamp(12px, 4vw, 18px);
+  }
+
+  .gallery img {
+    max-width: clamp(140px, 35vw, 220px);
+  }
+
+  .gallery img:last-child {
+    height: clamp(120px, 18vw, 180px);
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .gallery {
+    gap: clamp(10px, 5vw, 14px);
+  }
+
+  .gallery img {
+    max-width: clamp(100px, 70vw, 180px);
+  }
+
+  .gallery img:last-child {
+    height: clamp(100px, 25vw, 160px);
+  }
 }

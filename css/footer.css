@@ -3,25 +3,66 @@ footer {
   background: #005bb5;
   color: #f0f5fb;
   text-align: center;
-  padding: 10px 20px;
+  padding: clamp(12px, 2vw, 20px);
   font-weight: 700;
   letter-spacing: 0.05em;
-  margin-top: 80px;
+  margin-top: clamp(40px, 5vw, 80px);
   border-top: 3px solid #003d80;
-  font-size: clamp(0.9rem, 2vw, 1rem);
+  font-size: clamp(0.85rem, 1.8vw, 1rem);
+  line-height: 1.6;
 }
 
+/* Social Icons Container */
 footer .social-icons {
-  margin-top: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 2vw, 15px);
+  margin-top: clamp(10px, 2vw, 15px);
+  flex-wrap: wrap; /* Wrap on smaller screens */
 }
 
+/* Social Icon Images */
 footer .social-icons a img {
-  width: 30px;
-  height: 30px;
-  margin: 0 8px;
+  width: clamp(24px, 4vw, 30px);
+  height: clamp(24px, 4vw, 30px);
   transition: transform 0.2s ease;
 }
 
+/* Hover Effect */
 footer .social-icons a img:hover {
-  transform: scale(1.1);
+  transform: scale(1.15);
+}
+
+/* Responsive Adjustments */
+@media screen and (max-width: 768px) {
+  footer {
+    padding: clamp(10px, 3vw, 16px);
+    font-size: clamp(0.8rem, 2.5vw, 0.95rem);
+  }
+
+  footer .social-icons {
+    gap: clamp(6px, 3vw, 12px);
+  }
+
+  footer .social-icons a img {
+    width: clamp(20px, 5vw, 28px);
+    height: clamp(20px, 5vw, 28px);
+  }
+}
+
+@media screen and (max-width: 480px) {
+  footer {
+    padding: clamp(8px, 4vw, 14px);
+    font-size: clamp(0.75rem, 3.5vw, 0.9rem);
+  }
+
+  footer .social-icons {
+    gap: clamp(5px, 4vw, 10px);
+  }
+
+  footer .social-icons a img {
+    width: clamp(18px, 5vw, 24px);
+    height: clamp(18px, 5vw, 24px);
+  }
 }
