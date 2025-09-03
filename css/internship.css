@@ -1,0 +1,94 @@
+/* Internship List */
+.internship-list {
+    list-style: none;
+    padding-left: 0;
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+/* Individual Internship Item */
+.internship-list li {
+    background: transparent;
+    padding: 0;
+    border-left: 8px solid #005bb5;
+    border-radius: 18px;
+    color: #375a8c;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+    box-shadow: 0 8px 22px rgba(0, 91, 181, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Hover Effect */
+.internship-list li:hover {
+    transform: scale(1.03);
+    box-shadow: 0 20px 52px rgba(0, 91, 181, 0.28);
+}
+
+/* Certificate Image Container */
+.internship-certificate {
+    flex: 0 0 280px;
+}
+
+.internship-certificate img {
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    box-shadow: 0 8px 22px rgba(0, 91, 181, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.internship-certificate img:hover {
+    transform: scale(1.05);
+    box-shadow: 0 14px 38px rgba(0, 91, 181, 0.28);
+}
+
+/* Internship Text */
+.internship-content {
+    flex: 1 1 450px;
+}
+
+.internship-content a {
+    color: #375a8c;
+    text-decoration: none;
+    display: block;
+    font-weight: 600;
+}
+
+.internship-content p {
+    margin-top: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #375a8c;
+}
+
+/* Company Link Highlight */
+.company-link {
+    color: #005bb5;
+    font-weight: 700;
+    text-decoration: underline;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.company-link:hover {
+    color: #003d80;
+    text-shadow: 0 0 4px #005bb5;
+    cursor: pointer;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+    .internship-list li {
+        flex-direction: column;
+    }
+    .internship-certificate {
+        width: 100%;
+    }
+}

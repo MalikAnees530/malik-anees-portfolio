@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap" />
  
   <!-- Link all your separated CSS files -->
+  <link rel="stylesheet" href="css/aboutme.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/cards.css" />
   <link rel="stylesheet" href="css/certifications.css" />
@@ -16,7 +17,9 @@
   <link rel="stylesheet" href="css/footer.css" />
   <link rel="stylesheet" href="css/gallery.css" />
   <link rel="stylesheet" href="css/hero.css" />
+  <link rel="stylesheet" href="css/internship.css" />
   <link rel="stylesheet" href="css/navbar.css" />
+  <link rel="stylesheet" href="css/projects.css" />
   <link rel="stylesheet" href="css/responsive.css" />
   <link rel="stylesheet" href="css/skills.css" />
   <link rel="stylesheet" href="css/socialmedia.css" />
@@ -32,7 +35,8 @@
     <li><a href="#projects" class="nav-link">Projects</a></li>
     <li><a href="#skills" class="nav-link">Skills</a></li>
     <li><a href="#certifications" class="nav-link">Certifications</a></li>
-    <li><a href="#gallery" class="nav-link">Achievement Gallery</a></li>
+    <li><a href="#achievement gallery" class="nav-link">Achievement Gallery</a></li>
+    <li><a href="#Internship Experience" class="nav-link">Internship Experience</a></li>
     <li><a href="#contact" class="nav-link">Contact</a></li>
     <li><a href="#social-media" class="nav-link">Social Media</a></li>
     <li><a href="#feedback" class="nav-link">Feedback</a></li>
@@ -46,10 +50,12 @@
   <img src="images/laptop.jpg" alt="Laptop Banner" class="hero-image" loading="lazy">
   <div class="overlay-text">
     <h1>Noor Malik</h1>
-    <p>IT Student</p>
-    <a href="#" class="btn" onclick="openEmail()">Contact Me</a>
+    <p class="role">BS Information Technology | MERN Stack Developer & Cybersecurity Enthusiast</p>
+    <p class="tagline">Crafting secure, scalable, and user-centric web applications with a focus on modern UI/UX design</p>
+    <a href="mailto:noormalik56500@gmail.com" class="btn">Contact Me</a>
   </div>
 </div>
+
 
 <script>
 function openEmail() {
@@ -64,102 +70,360 @@ function openEmail() {
 </script>
 
 
-  <!-- About Me -->
-  <section id="about" class="container">
-    <h2>About Me</h2>
-    <p>
-      Excited to connect and share my journey in the world of IT! I’m Noor Malik, a Bachelor of Science in Information Technology student at Air University, Islamabad, with a passion for backend development, programming, and cybersecurity. My hands-on experience includes developing innovative projects, along with securing 2nd place at the Lahore Robotics Competition.
-    </p>
-    <p>
-      I hold certifications such as the Certificate of Distinction in Robotics and the Certificate of High Achiever of Batch, reflecting my dedication to excellence. Skilled in C/C++, JavaScript, MERN Stack, Canva, Cisco Packet Tracer, Ubuntu, Kali Linux, and cybersecurity tools like Nmap/Netsparker, I’m eager to contribute to cutting-edge tech solutions.
-    </p>
-    <p>
-      Let’s connect to explore opportunities and innovations in the tech space.
-    </p>
-  </section>
+<!-- About Me -->
+<section id="about" class="container">
+  <h2>About Me</h2>
+  <p>
+    I’m <strong>Noor Malik</strong>, a BSIT student at Air University Islamabad (2023–2027) specializing in 
+    <strong>frontend & backend development, MERN stack, UI/UX, and cybersecurity</strong>.
+  </p>
+  <p>
+    I have developed <strong>15+ projects</strong> including full-stack web applications, database systems, 
+    IoT solutions, and network security simulations. Key projects include an Internet Speed Tester, Weather Forecasting App, 
+    Event Management System, and React-based tools like a Todo App and UI Component Library.
+  </p>
+  <p>
+    Completed internships at <strong>Appverse Technologies</strong> and <strong>Oradigitals</strong>, gaining experience in 
+    <em>React.js, Tailwind CSS, API integration, MySQL optimization</em>, and building scalable backend systems. 
+    Certified in <em>Open Access Publishing, Robotics, and Academic Excellence</em>.
+  </p>
+  <p>
+    Skilled in <strong>MERN Stack, MySQL, MongoDB, C++, and security tools (Kali Linux, Nmap, Nessus)</strong>, 
+    I am passionate about delivering <em>secure, user-centric, and innovative technology solutions</em>, 
+    with a focus on problem-solving and continuous learning.
+  </p>
 
-  <!-- Projects -->
-  <section id="projects" class="container">
-    <h2>Projects</h2>
-    <div class="grid">
-      <a href="https://github.com/noormalik33/Internet-Speed-Testing-App-MERN.git" target="_blank" class="card">
-        <h3>Internet Speed Tester App (MERN Stack)</h3>
-        <p>Full-stack app using MongoDB, Express.js, React, and Node.js to measure real-time internet speed and display dynamic visual feedback.</p>
-      </a>
-      <a href="https://github.com/noormalik33/Event-Management-System-PHP-MySQL.git" target="_blank" class="card">
-        <h3>Web-Based Event Management System (PHP + MySQL)</h3>
-        <p>Developed a responsive weather app with real-time city search, voice input, dynamic weather video backgrounds, dark/light mode toggle, and a five-day forecast using HTML, Tailwind CSS, JavaScript, and OpenWeatherMap API.</p>
-      </a>
-      <a href="https://github.com/noormalik33/WEATHER-FORECASTING-WEB-APP.git" target="_blank" class="card">
-        <h3>Weather Forecasting Web App</h3>
-        <p>Full-stack app using MongoDB, Express.js, React, and Node.js to measure real-time internet speed and display dynamic visual feedback.</p>
-      </a>
-      <a href="https://github.com/noormalik33/Custom-Shell-Cpp-Ubuntu.git" target="_blank" class="card">
-        <h3>Custom Shell Implementation (C/C++)</h3>
-        <p>Developed a command-line shell emulating OS features such as pipelining, command execution, and inter-process communication using system calls like <code>pipe()</code> and <code>dup2()</code>.</p>
-      </a>
-      <a href="https://github.com/noormalik33/Banking-Management-Simulator-Cpp-Ubuntu.git" target="_blank" class="card">
-        <h3>Banking Transaction Processing System -ubuntu(C/C++)</h3>
-        <p>A simulation of concurrent banking operations using scheduling, load balancing (LRU), I/O simulation, and secure ATM/branch communication.</p>
-      </a>
-      <a href="https://github.com/noormalik33/Bank-Management-System-OOP.git" target="_blank" class="card">
-        <h3>Bank Management System - OOP(C/C++)</h3>
-        <p>A C++-based banking system project designed to demonstrate object-oriented programming (OOP) concepts. This system allows a Bank Manager to manage customer accounts, process transactions, and handle various banking operations.</p>
-      </a>
-      <a href="https://github.com/noormalik33/Boutique-Management-System-cpp.git" target="_blank" class="card">
-        <h3>Boutique Management System (C/C++)</h3>
-        <p>Inventory and sales tracking software with file-based storage and menu-driven CLI interface for managing boutique operations.</p>
-      </a>
-      <a href="https://github.com/noormalik33/PHONEBOOK-MANAGEMENT-SYSTEM-DSA.git" target="_blank" class="card">
-        <h3>PhoneBook System (C/C++)</h3>
-        <p>A basic contact management application for storing, updating, deleting, and searching phone records using file handling in C++.</p>
-      </a>
-      <a href="https://github.com/noormalik33/Encryption-Decryption-Tool.git" target="_blank" class="card">
-        <h3>Encryption & Decryption Techniques (C/C++)</h3>
-        <p>Implemented classical and modern encryption algorithms to secure data communication, focusing on logic, accuracy, and performance.</p>
-      </a>
-      <a href="https://github.com/noormalik33/SMART-NETWORK-SOCIETY-CISCO-PACKET-TRACER.git" target="_blank" class="card">
-        <h3>Smart Network Society (Cisco Packet Tracer)</h3>
-        <p>Designed and simulated a full-scale secure campus network with VLANs, routing protocols, DHCP, and ACLs using Cisco Packet Tracer.</p>
-      </a>
-      <a href="https://youtube.com/shorts/H1uvGO-Sk3c?si=j2SpYdjF5SSFFEfb" target="_blank" class="card">
-        <h3>Bluetooth Serving Robot (Arduino)</h3>
-        <p>Arduino-based robot controlled via mobile Bluetooth for serving items, demonstrating embedded systems and automation integration.</p>
-      </a>
-      <a href="https://youtu.be/IRES5_jdzRI?si=vMv2mnGDMnJw_5ae" target="_blank" class="card">
-        <h3>Smart Society Project (IoT + Arduino)</h3>
-        <p>IoT-based environmental system using Arduino, rain detectors, soil moisture sensors, and real-time monitoring to improve community living.</p>
-      </a>
-      <a href="https://github.com/noormalik33/Vulnerability-Network-Scaning.git" target="_blank" class="card">
-        <h3>Nessus/Netsparker Scanning Modules</h3>
-        <p>Security analysis using Nessus and Netsparker tools for vulnerability scanning, penetration testing, and network reconnaissance.</p>
-      </a>
-      <a href="https://github.com/noormalik33/Kali-Linux-Password-Hashing.git" target="_blank" class="card">
-        <h3>Ubuntu/Kali Linux Based Projects</h3>
-        <p>Security-focused scripting and configuration projects on Linux environments covering file permissions, network tools, and ethical hacking modules.</p>
-      </a>
-      <a href="https://github.com/noormalik33/Bootstrap-HTML-CSS-Implementation.git" target="_blank" class="card">
-        <h3>Bootstrap & HTML/CSS UI Components</h3>
-        <p>Custom-built responsive user interfaces using Bootstrap and HTML/CSS for academic and personal projects.</p>
-      </a>
-      <a href="https://github.com/noormalik33/Library-Management-System-SDS.git" target="_blank" class="card">
-        <h3>Library Management System - SDS</h3>
-        <p>Developed software design specifications (SRS, DFDs, UML) for a complete Library Management System, focusing on modularity and user interaction.</p>
-      </a>
-      <a href="https://github.com/noormalik33/Machine-Learning-Critique-Writing.git" target="_blank" class="card">
-        <h3>Critique Writing on Machine Learning & Human Rights</h3>
-        <p>Analytical critique evaluating the ethical implications of machine learning systems applied to human rights and digital surveillance.</p>
-      </a>
-      <a href="https://github.com/noormalik33/Password-Security-System-DLD.git" target="_blank" class="card">
-        <h3>Logical Gates - Hardware Implementation</h3>
-        <p>Designed and implemented basic logic gate circuits using breadboards and ICs to demonstrate digital logic fundamentals.</p>
-      </a>
-      <a href="https://github.com/noormalik33/AI-Infographics.git" target="_blank" class="card">
-        <h3>Infographics on Artificial Intelligence</h3>
-        <p>Designed educational infographics highlighting AI subfields, history, benefits, and real-world applications using Canva and design principles.</p>
-      </a>
+  <!-- View My Work Button -->
+  <a href="#projects" class="btn-view-work">View My Work</a>
+</section>
+
+
+<!-- Projects -->
+<section id="projects" class="container">
+  <h2>Projects</h2>
+  <div class="grid">
+
+    <div class="card">
+      <h3>⚡ Internet Speed Tester App (MERN Stack)</h3>
+      <p>Built a full-stack MERN application to measure internet speed, display public IP, and detect user location with a responsive React interface and Node.js/Express backend.</p>
+      <div class="tags">
+        <span class="tag">MongoDB</span>
+        <span class="tag">Express.js</span>
+        <span class="tag">React.js</span>
+        <span class="tag">Node.js</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">HTML5</span>
+        <span class="tag">CSS3</span>
+      </div>      
+      <a href="https://github.com/noormalik33/Internet-Speed-Testing-App-MERN.git" target="_blank" class="github-btn">🐙 GitHub</a>
     </div>
-  </section>
+
+    <div class="card">
+      <h3>🎉 Web-Based Event Management System (PHP & MySQL)</h3>
+      <p>Created a secure web-based platform for event registration with user/admin authentication and a control panel to manage participants efficiently.<p>
+      <div class="tags">
+        <span class="tag">PHP</span>
+        <span class="tag">MySQL</span>
+        <span class="tag">HTML5</span>
+        <span class="tag">CSS3</span>
+        <span class="tag">JavaScript</span>
+      </div>           
+      <a href="https://github.com/noormalik33/Event-Management-System-PHP-MySQL.git" target="_blank" class="github-btn">🐙 GitHub</a>
+      <a href="https://www.linkedin.com/posts/noormalik56500_php-webdevelopment-finalsenesterproject-activity-7341385459622633472-1oxZ?utm_source=share&utm_medium=member_desktop&rcm=ACoAADg_SSsBu5eByvOIzwLspdysbiK2LLjyRiQ" target="_blank" class="video-btn">🎥 View Video</a>
+    </div>
+
+    <div class="card">
+      <h3>🌦️ Weather Forecasting Web App (JS + API + Tailwind CSS)</h3>
+      <p>Developed a responsive weather app with JavaScript, Tailwind CSS, and OpenWeatherMap API, featuring real-time data, 5-day forecast, voice search, and dark/light mode.</p>
+      <div class="tags">
+        <span class="tag">HTML5</span>
+        <span class="tag">Tailwind CSS</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">OpenWeatherMap API</span>
+        <span class="tag">Web Speech API</span>
+        <span class="tag">Lucide Icons</span>
+      </div>      
+      <a href="https://github.com/noormalik33/WEATHER-FORECASTING-WEB-APP.git" target="_blank" class="github-btn">🐙 GitHub</a>
+      <a href="https://weather-forecasting-app-noor.netlify.app/" target="_blank" class="site-btn">🌐 View Site</a>
+      <a href="https://www.linkedin.com/posts/noormalik56500_frontenddevelopment-javascript-tailwindcss-activity-7352058727165812736-PGfW?utm_source=share&utm_medium=member_desktop&rcm=ACoAADg_SSsBu5eByvOIzwLspdysbiK2LLjyRiQ" target="_blank" class="video-btn">🎥 View Video</a>
+    </div>
+
+    <div class="card">
+      <h3>⚛️ React Counter App</h3>
+      <p>Designed a responsive React counter with light/dark mode, interactive sound effects, action history, smooth animations, and persistent state management using LocalStorage.</p>
+      <div class="tags">
+        <span class="tag">React.js</span>
+        <span class="tag">Tailwind CSS</span>
+        <span class="tag">Framer Motion</span>
+        <span class="tag">Web Audio API</span>
+        <span class="tag">JavaScript</span>
+      </div>      
+      <a href="https://github.com/noormalik33/react-counter-app.git" target="_blank" class="github-btn">🐙 GitHub</a>
+      <a href="https://react-counter-app-noor.netlify.app/" target="_blank" class="site-btn">🌐 View Site</a>
+      <a href="https://www.linkedin.com/posts/noormalik56500_reactjs-webdevelopment-frontend-activity-7362178346186633217-EXTF?utm_source=share&utm_medium=member_desktop&rcm=ACoAADg_SSsBu5eByvOIzwLspdysbiK2LLjyRiQ" target="_blank" class="video-btn">🎥 View Video</a>
+    </div>
+
+    <div class="card">
+      <h3>📝 React Todo List App</h3>
+      <p>Crafted a React-based productivity app combining a powerful task manager with a configurable Promodoro timer. Includes task CRUD, filters, search, subtasks, due dates, JSON/PDF export, theme toggle, and responsive design with Tailwind CSS.</p>
+      <div class="tags">
+        <span class="tag">React.js</span>
+        <span class="tag">Tailwind CSS</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">Promodoro Timer</span>
+        <span class="tag">JSON Export</span>
+        <span class="tag">PDF Export</span>
+      </div>      
+      <a href="https://github.com/noormalik33/todo-list-app-react.git" target="_blank" class="github-btn">🐙 GitHub</a>
+      <a href="https://todo-list-app-react-noor.netlify.app/" target="_blank" class="site-btn">🌐 View Site</a>
+    </div>
+
+    <div class="card">
+      <h3>🪪 Dynamic Profile Card App</h3>
+      <p>IEngineered a responsive React Dynamic Profile Card App featuring Pakistani actors, with follow/unfollow, real-time search, login/signup via localStorage, history log, and light/dark mode — all styled with Tailwind CSS.</p>
+      <div class="tags">
+        <span class="tag">React.js</span>
+        <span class="tag">Tailwind CSS</span>
+        <span class="tag">React Hooks</span>
+        <span class="tag">Responsive UI</span>
+      </div>      
+      <a href="https://github.com/noormalik33/dynamic-profile-card-react-app.git" target="_blank" class="github-btn">🐙 GitHub</a>
+      <a href="https://dynamic-profile-card-react-app-noor.netlify.app/" target="_blank" class="site-btn">🌐 View Site</a>
+      <a href="https://www.linkedin.com/posts/noormalik56500_appversetechnologies-internshipproject-reactjs-activity-7358619773158551552-r46h?utm_source=share&utm_medium=member_desktop&rcm=ACoAADg_SSsBu5eByvOIzwLspdysbiK2LLjyRiQ" target="_blank" class="video-btn">🎥 View Video</a>
+    </div>
+
+    <div class="card">
+      <h3>📚 React UI Library</h3>
+      <p>Developed a reusable React UI Library featuring buttons, cards, and modals with Tailwind CSS, gradient themes, responsive layouts, and clean typography for seamless integration into modern web apps.</p>
+      <div class="tags">
+        <span class="tag">React.js</span>
+        <span class="tag">Tailwind CSS</span>
+        <span class="tag">Reusable Components</span>
+        <span class="tag">UI/UX</span>
+        <span class="tag">Theme Toggle</span>
+        <span class="tag">Responsive Design</span>
+      </div>      
+      <a href="https://github.com/noormalik33/ReactUILibrary.git" target="_blank" class="github-btn">🐙 GitHub</a>
+      <a href="https://react-ui-library-app-noor.vercel.app/" target="_blank" class="site-btn">🌐 View Site</a>
+      <a href="https://www.linkedin.com/posts/noormalik56500_reactjs-reactdeveloper-frontenddevelopment-activity-7367647351471058945-5HpT?utm_source=share&utm_medium=member_desktop&rcm=ACoAADg_SSsBu5eByvOIzwLspdysbiK2LLjyRiQ" target="_blank" class="video-btn">🎥 View Video</a>
+    </div>
+
+    <div class="card">
+      <h3>💻 Custom Shell Implementation (C/C++)</h3>
+      <p>Created a custom Linux shell in C++ implementing process creation, process control, and inter-process communication (IPC), with support for command execution, arguments, and multi-stage pipelines using POSIX system calls.</p>
+      <div class="tags">
+        <span class="tag">C++</span>
+        <span class="tag">Linux Shell</span>
+        <span class="tag">POSIX System Calls</span>
+        <span class="tag">Inter-Process Communication (IPC)</span>
+        <span class="tag">Command Execution</span>
+        <span class="tag">Pipelining</span>
+      </div>      
+      <a href="https://github.com/noormalik33/Custom-Shell-Cpp-Ubuntu.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>🏦 Banking Transaction Processing System -ubuntu(C/C++)</h3>
+      <p>Designed and implemented a C++-based banking transaction simulator demonstrating OS concepts like process management, synchronization, shared memory, and priority scheduling, enabling secure and concurrent transaction handling across multiple service channels.</p>
+      <div class="tags">
+        <span class="tag">C++</span>
+        <span class="tag">Operating System Concepts</span>
+        <span class="tag">Process Management</span>
+        <span class="tag">Synchronization</span>
+        <span class="tag">Priority Scheduling</span>
+        <span class="tag">Concurrency</span>
+      </div>      
+      <a href="https://github.com/noormalik33/Banking-Management-Simulator-Cpp-Ubuntu.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>💳 Bank Management System - OOP(C/C++)</h3>
+      <p>Designed a C++ console-based Bank Management System applying OOP principles to simulate account management, transactions, loans, cheques, and role-based access with file handling for persistence.</p>
+      <div class="tags">
+        <span class="tag">C++</span>
+        <span class="tag">OOP</span>
+        <span class="tag">File Handling</span>
+      </div>      
+      <a href="https://github.com/noormalik33/Bank-Management-System-OOP.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>👗 Boutique Management System (C/C++)</h3>
+      <p>Implemented a C++ console-based Boutique Management System using functional programming concepts with multiple modes (logic, arrays, pointers), enabling item management and file-based data storage.</p>
+      <div class="tags">
+        <span class="tag">C++</span>
+        <span class="tag">Functional Programming</span>
+        <span class="tag">File Handling</span>
+        <span class="tag">Arrays</span>
+        <span class="tag">Pointers</span>
+      </div>      
+      <a href="https://github.com/noormalik33/Boutique-Management-System-cpp.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>📞 PhoneBook System (C/C++)</h3>
+      <p>Developed a C++ console-based Phonebook Management System applying Data Structures & Algorithms (linked lists, stacks, pointers) to simulate real-world contact management with dynamic storage, recent calls, and prefix-based recommendations</p>
+      <div class="tags">
+        <span class="tag">C++</span>
+        <span class="tag">Data Structures & Algorithms</span>
+        <span class="tag">Linked List</span>
+        <span class="tag">Stack</span>
+        <span class="tag">Pointers</span>
+      </div>      
+      <a href="https://github.com/noormalik33/PHONEBOOK-MANAGEMENT-SYSTEM-DSA.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>🔒 Encryption & Decryption Techniques (C/C++)</h3>
+      <p>Implemented a C++ console-based Cipher System showcasing classical cryptographic algorithms (Caesar, Substitution, Playfair, Hill, Vigenère) using functional programming with interactive encryption/decryption features.</p>
+      <div class="tags">
+        <span class="tag">C++</span>
+        <span class="tag">Functional Programming</span>
+        <span class="tag">Cryptography</span>
+        <span class="tag">Caesar Cipher</span>
+        <span class="tag">Substitution Cipher</span>
+        <span class="tag">Playfair Cipher</span>
+        <span class="tag">Hill Cipher</span>
+        <span class="tag">Vigenère Cipher</span>
+      </div>      
+      <a href="https://github.com/noormalik33/Encryption-Decryption-Tool.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>🌐 Smart Network Society (Cisco Packet Tracer)</h3>
+      <p>Designed and simulated a Smart Campus Network in Cisco Packet Tracer with VLAN segmentation, inter-VLAN routing, WPA2 Enterprise wireless security, RADIUS authentication, DHCP services, and IoT device integration.</p>
+      <div class="tags">
+        <span class="tag">VLAN</span>
+        <span class="tag">Inter-VLAN Routing</span>
+        <span class="tag">WPA2 Enterprise</span>
+        <span class="tag">RADIUS Authentication</span>
+        <span class="tag">DHCP</span>
+        <span class="tag">IoT Integration</span>
+        <span class="tag">Network Security</span>
+      </div>      
+      <a href="https://github.com/noormalik33/SMART-NETWORK-SOCIETY-CISCO-PACKET-TRACER.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>🤖 Bluetooth Serving Robot (Arduino)</h3>
+      <p>Arduino-based robot controlled via mobile Bluetooth for serving items, demonstrating embedded systems and automation integration.</p>
+      <div class="tags">
+        <span class="tag">Arduino</span>
+        <span class="tag">Bluetooth Control</span>
+        <span class="tag">Embedded Systems</span>
+        <span class="tag">Automation</span>
+        <span class="tag">Robotics</span>
+      </div>      
+      <a href="https://youtube.com/shorts/H1uvGO-Sk3c?si=j2SpYdjF5SSFFEfb" target="_blank" class="github-btn">🎥 View Video</a>
+    </div>
+
+    <div class="card">
+      <h3>🏙️ Smart Society Project (IoT & Arduino)</h3>
+      <p>IoT-based environmental system using Arduino, rain detectors, soil moisture sensors, and real-time monitoring to improve community living.</p>
+      <div class="tags">
+        <span class="tag">IoT</span>
+        <span class="tag">Arduino</span>
+        <span class="tag">Soil Moisture Sensor</span>
+        <span class="tag">Rain Detector</span>
+        <span class="tag">Real-Time Monitoring</span>
+      </div>      
+      <a href="https://youtu.be/IRES5_jdzRI?si=vMv2mnGDMnJw_5ae" target="_blank" class="github-btn">🎥 View Video</a>
+    </div>
+
+    <div class="card">
+      <h3>🛡️ Nessus & Netsparker Scanning Modules</h3>
+      <p>Compiled detailed summaries of 23 Nessus vulnerability scanning modules, documenting their scope, functions, and cybersecurity relevance for network security assessments</p>
+      <div class="tags">
+        <span class="tag">Vulnerability Scanning</span>
+        <span class="tag">Network Security</span>
+        <span class="tag">Cybersecurity</span>
+        <span class="tag">Log4Shell</span>
+        <span class="tag">ProxyLogon</span>>
+      </div>      
+      <a href="https://github.com/noormalik33/Vulnerability-Network-Scaning.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>🐧 Ubuntu/Kali Linux Based Projects</h3>
+      <p>Performed password hash extraction and cracking in Kali Linux using John the Ripper and the rockyou.txt wordlist, analyzing MD5/SHA-1 algorithms, attack strategies, and real-world limitations of dictionary-based cracking</p>
+      <div class="tags">
+        <span class="tag">MD5</span>
+        <span class="tag">SHA-1</span>
+        <span class="tag">rockyou.txt</span>
+        <span class="tag">Password Security</span>
+        <span class="tag">Hash Cracking</span>
+      </div>      
+      <a href="https://github.com/noormalik33/Kali-Linux-Password-Hashing.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>🎨 Bootstrap & HTML/CSS UI Components</h3>
+      <p>A lightweight web calculator built with HTML, Bootstrap, and JavaScript, featuring responsive UI, error handling, and client-side arithmetic operations.</p>
+      <div class="tags">
+        <span class="tag">HTML</span>
+        <span class="tag">Bootstrap</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">Responsive UI</span>
+        <span class="tag">Error Handling</span>
+      </div>      
+      <a href="https://github.com/noormalik33/Bootstrap-HTML-CSS-Implementation.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>📖 Library Management System - SDS</h3>
+      <p>A LAN-based software solution for AIR University to manage books, users, and transactions with role-based access, reporting, and modular design for scalability.</p>
+      <div class="tags">
+        <span class="tag">C++</span>
+        <span class="tag">LAN-based System</span>
+        <span class="tag">Reporting & Analytics</span>
+        <span class="tag">System Design</span>
+      </div> 
+      <a href="https://github.com/noormalik33/Library-Management-System-SDS.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>📝 Critique Writing on Machine Learning & Human Rights</h3>
+      <p>A professional critique of the HURIDOCS article on AI in human rights, analyzing strengths, weaknesses, and offering constructive feedback on responsible machine learning deployment</p>     
+      <div class="tags">
+        <span class="tag">Machine Learning</span>
+        <span class="tag">Human Rights</span>
+        <span class="tag">AI Ethics</span>
+        <span class="tag">Article Critique</span>
+        <span class="tag">Research Writing</span>
+        <span class="tag">Policy & Technology</span>
+      </div>      
+      <a href="https://github.com/noormalik33/Machine-Learning-Critique-Writing.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>🔌 Logical Gates - Hardware Implementation</h3>
+      <p>A hardware-based password verification system using logic gates, decoders, LEDs, buzzer, and seven-segment displays, providing visual and audio feedback for authentication.</p>
+      <div class="tags">
+        <span class="tag">Digital Logic Design</span>
+        <span class="tag">Password Security</span>
+        <span class="tag">Proteus Simulation</span>
+        <span class="tag">Seven-Segment Display</span>
+        <span class="tag">LED Indicators</span>
+        <span class="tag">Breadboard Implementation</span>
+      </div>      
+      <a href="https://github.com/noormalik33/Password-Security-System-DLD.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+
+    <div class="card">
+      <h3>🖼️ Infographics on Artificial Intelligence</h3>
+      <p>A visual summary of key Artificial Intelligence domains including Computer Vision, Robotics, NLP, Automatic Programming, and Expert Systems, highlighting applications, challenges, and future trends</p>
+      <div class="tags">
+        <span class="tag">AI</span>
+        <span class="tag">Computer Vision</span>
+        <span class="tag">Robotics</span>
+        <span class="tag">NLP</span>
+        <span class="tag">Expert Systems</span>
+        <span class="tag">Future Trends</span>
+      </div>      
+      <a href="https://github.com/noormalik33/AI-Infographics.git" target="_blank" class="github-btn">🐙 GitHub</a>
+    </div>
+  </div>
+</section>
 
   <!-- Skills -->
   <section id="skills" class="container">
@@ -179,6 +443,8 @@ function openEmail() {
       <span>Arduino</span>
       <span>Cisco Packet Tracer</span>
       <span>Ubuntu</span>
+      <span>Figma</span>
+      <span>Canva</span>
       <span>Kali Linux</span>
       <span>Nmap/Netsparker</span>
       <span>Cybersecurity</span>
@@ -191,58 +457,112 @@ function openEmail() {
   <h2>Certifications & Achievements</h2>
   <ul class="cert-list">
     <li>
-      <a href="certificates/appverse-internship.png" target="_blank" rel="noopener noreferrer">
+      <a href="images/Certificate of Appverse Technologies Internship.png" target="_blank" rel="noopener noreferrer">
         💼 <strong>Certificate of Internship</strong> — Appverse Technologies (09 July 2025 – 03 September 2025)
       </a>
     </li>
     <li>
-      <a href="certificates/appverse-lor.png" target="_blank" rel="noopener noreferrer">
+      <a href="images/Letter of Recommendation from Appverse Technologies.png" target="_blank" rel="noopener noreferrer">
         📄 <strong>Letter of Recommendation (LOR)</strong> — Appverse Technologies (2025)
       </a>
     </li>   
     <li>
-  <a href="certificates/oradigitals-internship.png" target="_blank" rel="noopener noreferrer">
-    💼 <strong>Certificate of Internship</strong> — Oradigitals (30 June – 10 August 2025)
-  </a>
-</li>
+      <a href="images/Certificate of Oradigitals Internship.jpg" target="_blank" rel="noopener noreferrer">
+        💼 <strong>Certificate of Internship</strong> — Oradigitals (30 June 2025 – 10 August 2025)
+      </a>
+    </li>
     <li>
-      <a href="#" target="_blank" rel="noopener noreferrer">
+      <a href="images/Certificate in Understanding Open Access Publishing.png" target="_blank" rel="noopener noreferrer">
         📜 <strong>Certificate in Understanding Open Access Publishing</strong> — Wiley Research Training (2025)
       </a>
     </li>
     <li>
-      <a href="#" target="_blank" rel="noopener noreferrer">
+      <a href="images/Certificate of High Achiever of Batch.png" target="_blank" rel="noopener noreferrer">
         🥇 <strong>Certificate of High Achiever of Batch</strong> — Air University, Islamabad (2024)
       </a>
     </li>
     <li>
-      <a href="#" target="_blank" rel="noopener noreferrer">
+      <a href="images/Certificate of Robotics Exhibition & Competition.png" target="_blank" rel="noopener noreferrer">
         🏆 <strong>Certificate of Robotics Exhibition & Competition</strong> — 2nd Position, Lahore Robotics Competition (2023)
       </a>
     </li>
     <li>
-      <a href="#" target="_blank" rel="noopener noreferrer">
+      <a href="images/Certificate of Distinction in Robotics.png" target="_blank" rel="noopener noreferrer">
         🎖️ <strong>Certificate of Distinction in Robotics</strong> — Punjab College, Islamabad (2022)
       </a>
     </li>
   </ul>
 </section>
 
-
-  <!-- Achievements Gallery -->
-  <section id="gallery" class="container">
-    <h2>Achievements Gallery</h2>
-    <div class="gallery">
+<!-- Achievements Gallery -->
+<section id="achievement gallery" class="container">
+  <h2>Achievements Gallery</h2>
+  <div class="gallery">
+    <a href="images/Certificate of Appverse Technologies Internship.png" target="_blank">
       <img src="images/Certificate of Appverse Technologies Internship.png" alt="Appverse Technologies Internship Certificate" loading="lazy" />
+    </a>
+    <a href="images/Letter of Recommendation from Appverse Technologies.png" target="_blank">
       <img src="images/Letter of Recommendation from Appverse Technologies.png" alt="Appverse Technologies Internship Letter" loading="lazy" />
+    </a>
+    <a href="images/Certificate of Oradigitals Internship.jpg" target="_blank">
       <img src="images/Certificate of Oradigitals Internship.jpg" alt="Oradigitals Internship Certificate" loading="lazy" />
+    </a>
+    <a href="images/Letter From Oradigitals Internship.jpg" target="_blank">
       <img src="images/Letter From Oradigitals Internship.jpg" alt="Oradigitals Internship Letter" loading="lazy" />
+    </a>
+    <a href="images/Certificate of High Achiever of Batch.png" target="_blank">
       <img src="images/Certificate of High Achiever of Batch.png" alt="High Achiever Certificate" loading="lazy" />
-      <img src="images/Certificate in Understanding Open Access Publishing.png" alt=" Understanding Open Access Publishing Certificate" loading="lazy" />
+    </a>
+    <a href="images/Certificate in Understanding Open Access Publishing.png" target="_blank">
+      <img src="images/Certificate in Understanding Open Access Publishing.png" alt="Understanding Open Access Publishing Certificate" loading="lazy" />
+    </a>
+    <a href="images/Certificate of Distinction in Robotics.png" target="_blank">
       <img src="images/Certificate of Distinction in Robotics.png" alt="Certificate of Distinction in Robotics" loading="lazy" />
+    </a>
+    <a href="images/Certificate of Robotics Exhibition & Competition.png" target="_blank">
       <img src="images/Certificate of Robotics Exhibition & Competition.png" alt="Robotics Competition Certificate" loading="lazy" />
-    </div>
+    </a>
+  </div>
+</section>
+
+  
+  <!-- Internship Experience -->
+  <section id="internship-experience" class="container">
+    <h2>Internship Experience</h2>
+    <ul class="internship-list">
+  
+      <li class="internship-item">
+        <div class="internship-certificate">
+          <a href="images/Certificate of Appverse Technologies Internship.png" target="_blank" rel="noopener noreferrer">
+            <img src="images/Certificate of Appverse Technologies Internship.png" alt="Appverse Technologies Internship Certificate" loading="lazy" />
+          </a>
+        </div>
+        <div class="internship-content">
+          <a href="https://appverse-technologies.com/" target="_blank" rel="noopener noreferrer">
+            💻 <strong>Frontend Developer Intern</strong> — Appverse Technologies, Lahore (09 July 2025 – 03 September 2025)
+            <p><strong>Successfully completed the internship.</strong> Developed and deployed multiple web applications using <strong>React.js, Tailwind CSS, JavaScript, REST APIs, and Git/GitHub</strong>. Improved <strong>UI responsiveness, scalability, and deployment workflows</strong>. Collaborated in a team environment, implementing <strong>interactive features, state management, and performance optimizations</strong>.</p>
+          </a>
+        </div>
+      </li>
+  
+      <li class="internship-item">
+        <div class="internship-certificate">
+          <a href="images/Certificate of Oradigitals Internship.jpg" target="_blank" rel="noopener noreferrer">
+            <img src="images/Certificate of Oradigitals Internship.jpg" alt="Oradigitals Internship Certificate" loading="lazy" />
+          </a>
+        </div>
+        <div class="internship-content">
+          <a href="https://www.oradigitals.com/" target="_blank" rel="noopener noreferrer">
+            💼 <strong>IT Intern</strong> — Oradigitals, Latifabad, Okara (30 June 2025 – 10 August 2025)
+            <p><strong>Successfully completed the internship.</strong> Designed and optimized <strong>MySQL databases, ERDs, and backend queries</strong>, improving query efficiency by 25%. Contributed to the <strong>OIMS</strong> by enhancing <strong>database performance, backend reliability, and business data integration</strong>. Gained hands-on experience in <strong>data analysis, problem-solving, and IT operational tasks</strong>.</p>
+          </a>
+        </div>
+      </li>
+  
+    </ul>
   </section>
+
+
 
 <!-- Contact -->
 <section id="contact" class="container contact">
@@ -271,7 +591,7 @@ function openEmail() {
 
 <!-- Social Media -->
 <section id="social-media" class="container socialmedia">
-  <h2>Social Media</h2>
+  <h2>Social Media for Project & Business Accounts</h2>
   <p><strong>Email:</strong> <a href="#" onclick="openEmailCoreIT()">coreittech1@gmail.com</a></p>
   <p><strong>YouTube:</strong> <a href="https://www.youtube.com/@CoreITTech1" target="_blank" rel="noopener noreferrer">CoreITTech1</a></p>
   <p><strong>Instagram:</strong> <a href="https://www.instagram.com/coreit.tech" target="_blank" rel="noopener noreferrer">@coreit.tech</a></p>
