@@ -68,10 +68,19 @@
   line-height: 1.5;
 }
 
+/* Buttons Container */
+.hero-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
 /* Button */
 .btn {
   display: inline-block;
-  margin-top: 20px;
+  margin-top: 10px;
   padding: clamp(12px, 1.5vw, 16px) clamp(30px, 4vw, 50px);
   background: #005bb5;
   color: #f0f5fb;
