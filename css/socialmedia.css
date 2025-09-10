@@ -1,41 +1,47 @@
 /* Social Media Links */
-#social-media {
-  display: flex;
-  flex-wrap: wrap;
-  gap: clamp(12px, 3vw, 20px); /* Responsive spacing */
-  justify-content: center;      /* Center on all screens */
-  margin: clamp(20px, 3vw, 40px) 0;
-}
-
 #social-media a {
-  color: #0074d9;
+  color: #0074d9; /* Primary blue */
   font-weight: 700;
   text-decoration: none;
-  font-size: clamp(0.85rem, 2vw, 1.1rem); /* Responsive font size */
   transition: color 0.3s ease, transform 0.2s ease;
+  font-size: clamp(0.95rem, 2vw, 1.1rem); /* Responsive font size */
 }
 
 #social-media a:hover {
-  color: #005bb5;
+  color: #005bb5; /* Darker blue on hover */
   text-decoration: underline;
-  transform: scale(1.05); /* subtle hover scaling */
+  transform: translateY(-1px); /* Subtle lift effect */
 }
 
-/* Responsive Adjustments */
-@media (max-width: 768px) {
-  #social-media {
-    gap: clamp(10px, 4vw, 16px);
-  }
+#social-media a:active {
+  color: #003f7f; /* Even darker blue when clicked */
+  text-decoration: underline;
+}
+
+/* Optional spacing for multiple links */
+#social-media a + a {
+  margin-left: clamp(12px, 2vw, 16px);
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 768px) {
   #social-media a {
-    font-size: clamp(0.8rem, 2.5vw, 1rem);
+    font-size: clamp(0.9rem, 2.5vw, 1rem);
+  }
+
+  #social-media a + a {
+    margin-left: clamp(8px, 3vw, 12px);
   }
 }
 
-@media (max-width: 480px) {
-  #social-media {
-    gap: clamp(8px, 4vw, 12px);
-  }
+@media screen and (max-width: 480px) {
   #social-media a {
-    font-size: clamp(0.75rem, 3vw, 0.95rem);
+    font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+  }
+
+  #social-media a + a {
+    display: block; /* Stack links on small screens */
+    margin-left: 0;
+    margin-top: 8px;
   }
 }
