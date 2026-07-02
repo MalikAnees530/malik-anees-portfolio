@@ -24,7 +24,7 @@
   box-shadow: 0 20px 52px rgba(0, 91, 181, 0.45);
 }
 
-/* Apply only to the last certificate (internship letter) */
+/* Gallery styles are intentionally minimal in the rebuilt portfolio. */
 .gallery img:last-child {
   height: clamp(140px, 20vw, 200px);  
   object-fit: contain;  

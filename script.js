@@ -269,7 +269,7 @@ function setupCursorHalo() {
 }
 
 function setupThreeScene() {
-  const canvas = document.getElementById('webgl-canvas');
+  const canvas = document.getElementById('canvas');
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.z = 12;
