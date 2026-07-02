@@ -1,4 +1,4 @@
-## 🌐 Noor Malik – Personal Portfolio Website 🚀
+## Malik Anees Portfolio
 A responsive, visually engaging, and professional web portfolio to showcase my development projects, skills, resume, and contact information.
 
 ## 📖 Overview
@@ -36,7 +36,7 @@ Git + GitHub (Version Control)
 ## 🚀 Deployment
 The website is live and accessible via:
 
-🔗 https://noormalik-portfolio.netlify.app
+This workspace now contains the Malik Anees AI and Edge ML portfolio rebuild.
 
 ## 🧪 Feedback & Contact
 Users can send messages through the contact form, powered by Netlify Forms.
@@ -67,7 +67,7 @@ Hosting: Netlify (recommended for seamless form support)
 
 ## 📦 Installation (for local development)
 Edit
-git clone https://github.com/noormalik33/Noor-Malik-Portfolio.git
+git clone <your-repo-url>
 cd Noor-Malik-Portfolio
 # Open index.html in browser or use Live Server extension in VS Code
 
@@ -79,10 +79,10 @@ This project is licensed under the MIT License. See the LICENSE file for details
 
 
 ## 👩‍💻 Author
-**Noor Malik**  
+**Malik Anees**
 IT Student  
 📍 Islamabad, Pakistan  
-📧 Email: noormalik56500@gmail.com  
-🔗 [LinkedIn](https://www.linkedin.com/in/noormalik56500/)
+📧 Email: malikaneesahmed530@gmail.com
+🔗 [LinkedIn](https://linkedin.com/in/malikaneesahmed)
 
 💡 If you like this project, don’t forget to star ⭐ it on GitHub!

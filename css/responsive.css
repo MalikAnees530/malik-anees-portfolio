@@ -1,139 +1,118 @@
-/* Responsive Design */
+@media (max-width: 1120px) {
+  .hero-section,
+  .cert-card--pdf {
+    grid-template-columns: 1fr;
+  }
 
-/* Laptops / Large Tablets */
-@media (max-width: 1024px) {
-  nav {
-    padding: 0 40px;
-  }
-  .container {
-    max-width: 900px;
-    padding: 30px 30px 50px;
-  }
-  .hero-container {
-    height: 550px;
-  }
-  .overlay-text h1 {
-    font-size: clamp(2.2rem, 4vw, 3.5rem);
-  }
-  .overlay-text p {
-    font-size: clamp(0.9rem, 2vw, 1.2rem);
+  .hero-panel__frame,
+  .certificate-frame {
+    min-height: 320px;
   }
 }
 
-/* Tablets / Medium Devices */
-@media (max-width: 768px) {
-  nav {
-    padding: 0 25px;
+@media (max-width: 920px) {
+  body {
+    padding-top: 84px;
   }
-  nav ul {
-    gap: 16px;
-  }
-  nav .logo {
-    padding-left: 0;
-  }
-  .hero-container {
-    height: 460px;
-  }
-  .overlay-text h1 {
-    font-size: clamp(2rem, 4vw, 3.1rem);
-    letter-spacing: 3px;
-  }
-  .overlay-text p {
-    font-size: clamp(0.9rem, 2vw, 1.2rem);
-  }
-  .container {
-    margin: 60px auto;
-    padding: 25px 20px 45px;
-  }
-  .card h3 {
-    font-size: clamp(1.3rem, 3vw, 1.6rem);
-  }
-  .skills {
-    justify-content: center;
-  }
-}
 
-/* Mobile Devices */
-@media (max-width: 480px) {
-  nav {
-    padding: 0 15px;
-    position: relative;
+  .menu-toggle {
+    display: inline-flex;
   }
-  .hamburger {
-    display: block;
-  }
-  nav ul {
-    display: none;
-    flex-direction: column;
+
+  .nav-panel {
     position: absolute;
-    top: 60px;
-    left: 0;
-    width: 100%;
-    background: #005bb5;
-    padding: 20px;
+    top: 72px;
+    right: clamp(18px, 4vw, 38px);
+    left: clamp(18px, 4vw, 38px);
+    display: grid;
     gap: 10px;
-    z-index: 999;
+    padding: 14px;
+    border-radius: 24px;
+    background: rgba(9, 14, 25, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow);
+    transform: translateY(-8px);
+    opacity: 0;
+    pointer-events: none;
   }
-  nav ul.active {
-    display: flex;
+
+  .nav-panel.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
   }
-  nav ul li a {
-    font-size: 0.9rem;
-    padding: 10px;
-    display: block;
-  }
-  nav .logo {
-    font-size: 1.2rem;
-  }
-  .hero-container {
-    height: 340px;
-  }
-  .overlay-text h1 {
-    font-size: clamp(1.8rem, 4vw, 2.5rem);
-    letter-spacing: 2px;
-  }
-  .overlay-text p {
-    font-size: clamp(0.8rem, 2vw, 1rem);
-  }
-  .grid {
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 15px;
-  }
-  .gallery {
-    gap: 15px;
-  }
-  .gallery img {
+
+  .nav-link {
     width: 100%;
-    max-width: 100%;
+    justify-content: center;
+    text-align: center;
   }
-  .feedback-form button {
-    width: 100%;
-    padding: 10px 20px;
+
+  .about-grid,
+  .contact-grid,
+  .cert-grid,
+  .stack-grid,
+  .project-grid,
+  .hero-facts {
+    grid-template-columns: 1fr;
   }
-  .container {
-    padding: 20px 15px 40px;
+
+  .hero-title {
+    max-width: 10ch;
   }
 }
 
-/* Small Mobile / Very Small Screens */
-@media (max-width: 360px) {
-  .grid {
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+@media (max-width: 640px) {
+  body {
+    padding-top: 78px;
   }
-  .container {
-    padding: 15px 10px 30px;
+
+  .site-header {
+    padding-block: 14px;
   }
-  .feedback-form input,
-  .feedback-form textarea {
-    font-size: clamp(0.8rem, 3vw, 0.9rem);
+
+  .section {
+    padding-top: 60px;
   }
-  .feedback-form button {
-    font-size: clamp(0.8rem, 3vw, 0.9rem);
+
+  .hero-title {
+    font-size: clamp(3rem, 18vw, 4.8rem);
   }
-  .overlay-text h1 {
-    font-size: clamp(1.6rem, 4vw, 2.2rem);
+
+  .section-heading h2 {
+    font-size: clamp(1.8rem, 11vw, 3.1rem);
   }
-  .overlay-text p {
-    font-size: clamp(0.75rem, 2.5vw, 0.9rem);
+
+  .hero-actions,
+  .project-card__actions,
+  .cert-card__actions {
+    flex-direction: column;
+  }
+
+  .button {
+    width: 100%;
+  }
+
+  .pdf-modal {
+    width: 94vw;
+  }
+
+  .pdf-modal__shell {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand {
+    letter-spacing: 0.12em;
+    font-size: 0.88rem;
+  }
+
+  .eyebrow {
+    letter-spacing: 0.18em;
+  }
+
+  .tag {
+    width: 100%;
   }
 }
