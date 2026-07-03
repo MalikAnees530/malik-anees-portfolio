@@ -1,47 +1,27 @@
 /**
- * script.js — Malik Anees Portfolio
- *
- * FIXES APPLIED (original):
- *  F1. document.documentElement.classList.add('js') — FIRST statement.
- *  F2. aria-busy cleared after buildStackGrid() and buildProjectGrid().
- *  F3. Three.js: single LineSegments + pre-allocated Float32Array (no per-frame GC).
- *  F4. Cursor halo offset 200px each axis (CSS fixed to 400×400px in main.css).
- *  F5. document.body.classList.add('is-ready') added in boot().
- *  F6. Particle + line colours brightened for contrast on dark canvas.
- *  F7. window.onload replaces polling retry loop for dep readiness.
- *
- * NEW IN THIS VERSION:
- *  N1. PROJECTS[1] (Aegis Drive) gains `apkUrl` field for APK download.
- *  N2. buildProjectGrid() renders `.project-card__actions` wrapper containing
- *      both the GitHub link and the APK download button (when apkUrl exists).
- *      Fixes: old code placed the link as a bare sibling, with no flex wrapper,
- *      causing the button to sit outside the card's flex flow.
- *  N3. Removed unused `p.type` from card template (was duplicating p.type label).
- *
- * Sections:
- *  0.  Data  (STACK, PROJECTS)
- *  1.  Stack Grid
- *  2.  Project Grid
- *  3.  Three.js Canvas
- *  4.  Cursor Halo
- *  5.  GSAP Scroll Animations
- *  6.  Nav Spy
- *  7.  Mobile Menu Toggle
- *  8.  PDF Modal
- *  9.  Header Scroll Shadow
- * 10.  Smooth Scroll (Safari fallback)
- * 11.  Boot
+ * script.js — Malik Anees Ahmed Portfolio
+ * Cyber-Obsidian Theme · Production Build
  */
 
 'use strict';
 
-/* FIX F1 — must be the very first executable statement */
+/* ── 0. Initialization & Utility ────────────────────────────────────────── */
 document.documentElement.classList.add('js');
 
-/* ── 0. Data ────────────────────────────────────────────────────────────── */
+// Security utility to prevent XSS injection
+function escapeHTML(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* ── 1. Data ────────────────────────────────────────────────────────────── */
 
 const STACK = [
-  // AI & Machine Learning
   { label: 'PyTorch',             cat: 'AI & ML' },
   { label: 'TensorFlow Lite',     cat: 'AI & ML' },
   { label: 'MediaPipe',           cat: 'AI & ML' },
@@ -54,30 +34,27 @@ const STACK = [
   { label: 'RAG Pipelines',       cat: 'AI & ML' },
   { label: 'Scikit-learn',        cat: 'AI & ML' },
 
-  // Languages & Architecture
-  { label: 'Python (Expert)',     cat: 'Languages' },
-  { label: 'Kotlin (JDK 17)',     cat: 'Languages' },
-  { label: 'C++',                 cat: 'Languages' },
-  { label: 'JavaScript',          cat: 'Languages' },
-  { label: 'MVVM / Clean Arch',   cat: 'Languages' },
-  { label: 'OOP',                 cat: 'Languages' },
+  { label: 'Python (Expert)',   cat: 'Languages' },
+  { label: 'Kotlin (JDK 17)',   cat: 'Languages' },
+  { label: 'C++',               cat: 'Languages' },
+  { label: 'JavaScript',        cat: 'Languages' },
+  { label: 'MVVM / Clean Arch', cat: 'Languages' },
+  { label: 'OOP',               cat: 'Languages' },
 
-  // Data & Infrastructure
-  { label: 'FastAPI (ASGI)',       cat: 'Data & Infra' },
-  { label: 'Qdrant Vector DB',     cat: 'Data & Infra' },
-  { label: 'Firebase Firestore',   cat: 'Data & Infra' },
-  { label: 'Pandas',               cat: 'Data & Infra' },
-  { label: 'NumPy',                cat: 'Data & Infra' },
-  { label: 'Git',                  cat: 'Data & Infra' },
+  { label: 'FastAPI (ASGI)',     cat: 'Data & Infra' },
+  { label: 'Qdrant Vector DB',   cat: 'Data & Infra' },
+  { label: 'Firebase Firestore', cat: 'Data & Infra' },
+  { label: 'Pandas',             cat: 'Data & Infra' },
+  { label: 'NumPy',              cat: 'Data & Infra' },
+  { label: 'Git',                cat: 'Data & Infra' },
 
-  // Web & Mobile
-  { label: 'Android SDK',          cat: 'Web & Mobile' },
-  { label: 'CameraX',              cat: 'Web & Mobile' },
-  { label: 'MapLibre GL JS',       cat: 'Web & Mobile' },
-  { label: 'OSRM',                 cat: 'Web & Mobile' },
-  { label: 'Material Design 3',    cat: 'Web & Mobile' },
-  { label: 'HTML5 / CSS',          cat: 'Web & Mobile' },
-  { label: 'RESTful APIs',         cat: 'Web & Mobile' },
+  { label: 'Android SDK',     cat: 'Web & Mobile' },
+  { label: 'CameraX',         cat: 'Web & Mobile' },
+  { label: 'MapLibre GL JS',  cat: 'Web & Mobile' },
+  { label: 'OSRM',            cat: 'Web & Mobile' },
+  { label: 'Material Design', cat: 'Web & Mobile' },
+  { label: 'HTML5 / CSS',     cat: 'Web & Mobile' },
+  { label: 'RESTful APIs',    cat: 'Web & Mobile' },
 ];
 
 const PROJECTS = [
@@ -88,7 +65,7 @@ const PROJECTS = [
     period:   'Jan 2026 – May 2026',
     role:     'Sole Creator & Lead AI Engineer',
     url:      'https://github.com/MalikAnees530/Event-Guest-ReID-Engine',
-    apkUrl:   null, // no APK for this project
+    apkUrl:   null,
     type:     'Independent Project',
     bullets: [
       '100% offline Person Re-Identification microservice for instant photo retrieval via a single query selfie.',
@@ -105,7 +82,6 @@ const PROJECTS = [
     period:   'FYP — Ongoing',
     role:     'Team Lead & Developer',
     url:      'https://github.com/MalikAnees530/Aegis-Drive-App',
-    /* N1: APK download link for Aegis Drive */
     apkUrl:   'https://drive.google.com/file/d/1yycz499Cm_il1n5D1CWhDotc1qRkXSzc/view?usp=sharing',
     type:     'NUML Final Year Project',
     bullets: [
@@ -116,9 +92,26 @@ const PROJECTS = [
     ],
     tags: ['Kotlin', 'TFLite', 'MediaPipe', 'BiLSTM', 'Firebase', 'MapLibre', 'OSRM'],
   },
+  {
+    num:      '03',
+    title:    'Dental Cavity Detection System',
+    subtitle: 'AI-Driven Dental X-Ray Analysis',
+    period:   'Independent Build',
+    role:     'AI Developer',
+    url:      'https://github.com/MalikAnees530/Dental-Cavity-Detection-System',
+    apkUrl:   null,
+    type:     'Independent Project',
+    bullets: [
+      'Custom-trained CNN to identify cavities in dental X-ray images (JPG, PNG, DICOM) with high diagnostic accuracy.',
+      'Flask backend with PyTorch for model inference; preprocessing pipeline includes image resizing and tensor transformation for model compatibility.',
+      'Web-based interface with drag-and-drop upload, "Analyse Image" trigger, and per-result confidence scoring.',
+      'Delivers real-time results to clinicians with instant feedback, enhancing workflow efficiency in dental diagnostics.',
+    ],
+    tags: ['Python', 'Flask', 'PyTorch', 'CNN'],
+  }
 ];
 
-/* ── 1. Stack Grid ──────────────────────────────────────────────────────── */
+/* ── 2. DOM Builders (Optimized with DocumentFragments) ─────────────────── */
 
 function buildStackGrid() {
   const grid = document.getElementById('stack-grid');
@@ -158,12 +151,8 @@ function buildStackGrid() {
   });
 
   grid.appendChild(frag);
-
-  /* FIX F2 — clear aria-busy so screen readers stop announcing "loading" */
   grid.setAttribute('aria-busy', 'false');
 }
-
-/* ── 2. Project Grid ────────────────────────────────────────────────────── */
 
 function buildProjectGrid() {
   const grid = document.getElementById('project-grid');
@@ -176,50 +165,33 @@ function buildProjectGrid() {
     card.className = 'project-card reveal';
     card.setAttribute('role', 'listitem');
 
-    /*
-     * N2: GitHub link + optional APK button are now wrapped in
-     * .project-card__actions (flex row) so they sit correctly inside
-     * the card's flex column layout and benefit from .project-card__actions CSS.
-     */
     const apkButton = p.apkUrl
-      ? `<a
-           class="button button-apk"
-           href="${p.apkUrl}"
-           target="_blank"
-           rel="noopener noreferrer"
-           aria-label="Download AegisDrive APK from Google Drive (opens in new tab)"
-         >⬇ Download AegisDrive.apk</a>`
+      ? `<a class="button button-apk" href="${p.apkUrl}" target="_blank" rel="noopener noreferrer" aria-label="Download ${escapeHTML(p.title)} APK">⬇ Download APK</a>`
       : '';
 
     card.innerHTML = `
       <header class="project-card__header">
-        <span class="project-card__index" aria-hidden="true">${p.num}</span>
+        <span class="project-card__index" aria-hidden="true">${escapeHTML(p.num)}</span>
         <div class="project-card__titles">
-          <h3>${p.title}</h3>
-          <p class="project-card__subtitle">${p.subtitle}</p>
+          <h3>${escapeHTML(p.title)}</h3>
+          <p class="project-card__subtitle">${escapeHTML(p.subtitle)}</p>
         </div>
       </header>
       <p class="project-card__meta">
-        <span class="project-card__type">${p.type}</span>
+        <span class="project-card__type">${escapeHTML(p.type)}</span>
         <span class="project-card__sep" aria-hidden="true">·</span>
-        <span class="project-card__period">${p.period}</span>
+        <span class="project-card__period">${escapeHTML(p.period)}</span>
         <span class="project-card__sep" aria-hidden="true">·</span>
-        <span class="project-card__role">${p.role}</span>
+        <span class="project-card__role">${escapeHTML(p.role)}</span>
       </p>
       <ul class="project-card__bullets" aria-label="Key highlights">
-        ${p.bullets.map(b => `<li>${b}</li>`).join('\n        ')}
+        ${p.bullets.map(b => `<li>${escapeHTML(b)}</li>`).join('\n        ')}
       </ul>
       <div class="project-card__tags" aria-label="Technologies used">
-        ${p.tags.map(t => `<span class="project-tag">${t}</span>`).join('\n        ')}
+        ${p.tags.map(t => `<span class="project-tag">${escapeHTML(t)}</span>`).join('\n        ')}
       </div>
       <div class="project-card__actions">
-        <a
-          class="button button-secondary project-card__link"
-          href="${p.url}"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="View ${p.title} source code on GitHub (opens in new tab)"
-        >View on GitHub →</a>
+        <a class="button button-secondary project-card__link" href="${escapeHTML(p.url)}" target="_blank" rel="noopener noreferrer">View on GitHub →</a>
         ${apkButton}
       </div>
     `;
@@ -228,29 +200,26 @@ function buildProjectGrid() {
   });
 
   grid.appendChild(frag);
-
-  /* FIX F2 */
   grid.setAttribute('aria-busy', 'false');
 }
 
-/* ── 3. Three.js Canvas (interactive node field) ────────────────────────── */
+/* ── 3. Three.js Canvas (GPU Saver & Memory Optimized) ──────────────────── */
 
 function initCanvas() {
   const canvas = document.getElementById('canvas');
   if (!canvas || typeof THREE === 'undefined') return;
 
-  /* Renderer */
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+  // Caps resolution scaling to prevent lag on 4K mobile displays
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
 
-  /* Scene & Camera */
   const scene  = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
   camera.position.z = 30;
 
-  /* ── Particle nodes ── */
-  const COUNT     = window.innerWidth < 600 ? 55 : 110;
+  // Reduce particle count on mobile for 60FPS
+  const COUNT      = window.innerWidth < 600 ? 55 : 110;
   const positions  = new Float32Array(COUNT * 3);
   const velocities = [];
 
@@ -266,37 +235,22 @@ function initCanvas() {
 
   const ptGeo = new THREE.BufferGeometry();
   ptGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  if (ptGeo.attributes.position.setUsage) {
-    ptGeo.attributes.position.setUsage(THREE.DynamicDrawUsage);
-  }
+  if (ptGeo.attributes.position.setUsage) ptGeo.attributes.position.setUsage(THREE.DynamicDrawUsage);
 
-  /* FIX F6 — was #1e3a5f (virtually invisible against dark bg) */
-  const ptMat  = new THREE.PointsMaterial({
-    color:       0x007ab0,
-    size:        0.32,
-    transparent: true,
-    opacity:     0.8,
-  });
+  const ptMat = new THREE.PointsMaterial({ color: 0x007ab0, size: 0.32, transparent: true, opacity: 0.8 });
   const ptMesh = new THREE.Points(ptGeo, ptMat);
   scene.add(ptMesh);
 
-  /* ── FIX F3: Connection lines — single LineSegments, zero per-frame allocation ── */
+  // Pre-allocate memory for lines to prevent Garbage Collection stutter
   const MAX_PAIRS    = Math.floor(COUNT * (COUNT - 1) / 2);
   const linePosArray = new Float32Array(MAX_PAIRS * 6);
   const linePosAttr  = new THREE.BufferAttribute(linePosArray, 3);
-  if (linePosAttr.setUsage) {
-    linePosAttr.setUsage(THREE.DynamicDrawUsage);
-  }
+  if (linePosAttr.setUsage) linePosAttr.setUsage(THREE.DynamicDrawUsage);
 
   const lineGeo = new THREE.BufferGeometry();
   lineGeo.setAttribute('position', linePosAttr);
 
-  const lineMat = new THREE.LineBasicMaterial({
-    color:       0x0099c8, /* FIX F6 — was 0x1e3a5f, invisible */
-    transparent: true,
-    opacity:     0.18,
-  });
-
+  const lineMat = new THREE.LineBasicMaterial({ color: 0x0099c8, transparent: true, opacity: 0.18 });
   const lineSegments = new THREE.LineSegments(lineGeo, lineMat);
   scene.add(lineSegments);
 
@@ -304,8 +258,7 @@ function initCanvas() {
 
   function buildLines() {
     const pos = ptGeo.attributes.position.array;
-    let   idx = 0;
-
+    let idx = 0;
     for (let a = 0; a < COUNT; a++) {
       const ax = pos[a * 3], ay = pos[a * 3 + 1], az = pos[a * 3 + 2];
       for (let b = a + 1; b < COUNT; b++) {
@@ -322,19 +275,16 @@ function initCanvas() {
         }
       }
     }
-
     lineGeo.setDrawRange(0, idx / 3);
     linePosAttr.needsUpdate = true;
   }
 
-  /* ── Mouse parallax ── */
   let mouseX = 0, mouseY = 0;
   window.addEventListener('mousemove', e => {
     mouseX = (e.clientX / window.innerWidth  - 0.5) * 0.4;
     mouseY = (e.clientY / window.innerHeight - 0.5) * 0.4;
   }, { passive: true });
 
-  /* ── Resize ── */
   let resizeTimer;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
@@ -345,19 +295,21 @@ function initCanvas() {
     }, 120);
   }, { passive: true });
 
-  /* ── Reduced motion check ── */
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReducedMotion) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     buildLines();
     renderer.render(scene, camera);
     return;
   }
 
-  /* ── Animation loop ── */
+  /* ── GPU Saver Variables ── */
   let frame = 0;
+  let rafId = null;
+  let inView = true;
+  let tabVisible = true;
 
   function animate() {
-    requestAnimationFrame(animate);
+    if (!inView || !tabVisible) return; // Halt GPU processing instantly
+    rafId = requestAnimationFrame(animate);
 
     const pos = ptGeo.attributes.position.array;
     for (let i = 0; i < COUNT; i++) {
@@ -376,15 +328,37 @@ function initCanvas() {
     renderer.render(scene, camera);
   }
 
+  // Observe the Hero Section to Pause Canvas when scrolling down
+  const heroSection = document.getElementById('home');
+  if (heroSection) {
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView && !rafId && tabVisible) animate();
+      if (!inView && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }, { threshold: 0 });
+    observer.observe(heroSection);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    tabVisible = document.visibilityState === 'visible';
+    if (tabVisible && !rafId && inView) animate();
+    if (!tabVisible && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  });
+
   buildLines();
   animate();
 }
 
-/* ── 4. Cursor Halo ─────────────────────────────────────────────────────── */
+/* ── 5. Cursor Halo ─────────────────────────────────────────────────────── */
 
 function initCursorHalo() {
   const halo = document.getElementById('cursor-halo');
-  /* Skip on touch-only devices */
   if (!halo || window.matchMedia('(pointer: coarse)').matches) {
     if (halo) halo.style.display = 'none';
     return;
@@ -392,18 +366,13 @@ function initCursorHalo() {
 
   let mx = window.innerWidth  / 2;
   let my = window.innerHeight / 2;
-  let cx = mx;
-  let cy = my;
+  let cx = mx, cy = my;
 
   window.addEventListener('mousemove', e => {
     mx = e.clientX;
     my = e.clientY;
   }, { passive: true });
 
-  /*
-   * FIX F4: CSS halo is now 400×400px (fixed in main.css).
-   * Offset = 400 / 2 = 200 → centres the halo perfectly on the cursor.
-   */
   (function loop() {
     cx += (mx - cx) * 0.10;
     cy += (my - cy) * 0.10;
@@ -412,33 +381,18 @@ function initCursorHalo() {
   })();
 }
 
-/* ── 5. GSAP Scroll Animations ──────────────────────────────────────────── */
+/* ── 6. GSAP Scroll Animations ──────────────────────────────────────────── */
 
 function initAnimations() {
-  if (typeof gsap === 'undefined') return;
+  if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+  gsap.registerPlugin(ScrollTrigger);
 
-  if (typeof ScrollTrigger !== 'undefined') {
-    gsap.registerPlugin(ScrollTrigger);
-  }
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion) {
-    document.querySelectorAll('.reveal').forEach(el => {
-      el.style.opacity   = '1';
-      el.style.transform = 'none';
-    });
-    return;
-  }
-
-  /* ── Word-split reveal ── */
   document.querySelectorAll('[data-split="words"]').forEach(el => {
     const words = el.textContent.trim().split(/\s+/);
-
     el.innerHTML = words
       .map(w =>
         `<span class="word-wrap" style="display:inline-block;overflow:hidden">` +
-        `<span class="word-inner" style="display:inline-block">${w}</span>` +
-        `</span>`
+        `<span class="word-inner" style="display:inline-block">${w}</span></span>`
       )
       .join(' ');
 
@@ -448,25 +402,18 @@ function initAnimations() {
       duration:  0.75,
       stagger:   0.07,
       ease:      'power3.out',
-      scrollTrigger: {
-        trigger: el,
-        start:   'top 88%',
-        once:    true,
-      },
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
     });
   });
 
-  /* ── Char-split hero title ── */
   document.querySelectorAll('[data-split="chars"]').forEach(el => {
     const chars = el.textContent.trim().split('');
-
     el.innerHTML = chars
       .map(c =>
         c === ' '
           ? '<span style="display:inline-block;width:0.3em"> </span>'
           : `<span class="char-wrap" style="display:inline-block;overflow:hidden">` +
-            `<span class="char-inner" style="display:inline-block">${c}</span>` +
-            `</span>`
+            `<span class="char-inner" style="display:inline-block">${c}</span></span>`
       )
       .join('');
 
@@ -481,26 +428,21 @@ function initAnimations() {
     });
   });
 
-  /* ── Generic .reveal scroll-in ── */
   document.querySelectorAll('.reveal').forEach(el => {
     gsap.from(el, {
-      y:         36,
-      opacity:    0,
+      y:        36,
+      opacity:   0,
       duration:  0.85,
-      ease:      'power3.out',
+      ease:     'power3.out',
       scrollTrigger: {
         trigger: el,
         start:   'top 90%',
         once:    true,
-        onEnter: () => {
-          /* Clear will-change after animation to free compositor layers */
-          setTimeout(() => { el.style.willChange = 'auto'; }, 900);
-        },
+        onEnter: () => { setTimeout(() => { el.style.willChange = 'auto'; }, 900); },
       },
     });
   });
 
-  /* ── Stagger stack chips ── */
   document.querySelectorAll('.stack-group').forEach(group => {
     const chips = group.querySelectorAll('.stack-chip');
     gsap.from(chips, {
@@ -509,31 +451,22 @@ function initAnimations() {
       duration:  0.4,
       stagger:  0.035,
       ease:     'back.out(1.5)',
-      scrollTrigger: {
-        trigger: group,
-        start:   'top 92%',
-        once:    true,
-      },
+      scrollTrigger: { trigger: group, start: 'top 92%', once: true },
     });
   });
 
-  /* ── Metric counter animation ── */
   document.querySelectorAll('.metric__val').forEach(el => {
     gsap.from(el, {
-      opacity:   0,
-      y:        12,
+      opacity:  0,
+      y:       12,
       duration: 0.6,
-      ease:     'power2.out',
-      scrollTrigger: {
-        trigger: el.closest('.metric'),
-        start:   'top 90%',
-        once:    true,
-      },
+      ease:    'power2.out',
+      scrollTrigger: { trigger: el.closest('.metric'), start: 'top 90%', once: true },
     });
   });
 }
 
-/* ── 6. Nav Spy ─────────────────────────────────────────────────────────── */
+/* ── 7. Nav Spy ─────────────────────────────────────────────────────────── */
 
 function initNavSpy() {
   const sections = Array.from(document.querySelectorAll('main section[id]'));
@@ -553,13 +486,13 @@ function initNavSpy() {
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
       if (visible.length) activate(visible[0].target.id);
     },
-    { threshold: [0.2, 0.5], rootMargin: '-10% 0px -30% 0px' }
+    { threshold: [0.1, 0.3, 0.5], rootMargin: '-15% 0px -45% 0px' }
   );
 
   sections.forEach(s => observer.observe(s));
 }
 
-/* ── 7. Mobile Menu ─────────────────────────────────────────────────────── */
+/* ── 8. Mobile Menu Toggle ──────────────────────────────────────────────── */
 
 function initMobileMenu() {
   const toggle = document.querySelector('.menu-toggle');
@@ -599,7 +532,7 @@ function initMobileMenu() {
   });
 }
 
-/* ── 8. PDF Modal ───────────────────────────────────────────────────────── */
+/* ── 9. PDF Modal ───────────────────────────────────────────────────────── */
 
 function initPdfModal() {
   const modal   = document.getElementById('pdf-modal');
@@ -607,7 +540,6 @@ function initPdfModal() {
   const closers = document.querySelectorAll('[data-close-pdf]');
   if (!modal) return;
 
-  /* Polyfill for browsers without native <dialog> support */
   if (typeof modal.showModal !== 'function') {
     modal.setAttribute('open', '');
     modal.style.display = 'none';
@@ -619,7 +551,6 @@ function initPdfModal() {
   openers.forEach(btn => btn.addEventListener('click', () => modal.showModal()));
   closers.forEach(btn => btn.addEventListener('click', () => modal.close()));
 
-  /* Backdrop click to close */
   modal.addEventListener('click', e => {
     const r = modal.getBoundingClientRect();
     if (
@@ -629,14 +560,9 @@ function initPdfModal() {
       modal.close();
     }
   });
-
-  /* Belt-and-suspenders Escape handler */
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && modal.open) modal.close();
-  });
 }
 
-/* ── 9. Header Scroll Shadow ────────────────────────────────────────────── */
+/* ── 10. Header Scroll Shadow ────────────────────────────────────────────── */
 
 function initHeaderScroll() {
   const header = document.querySelector('.site-header');
@@ -653,39 +579,33 @@ function initHeaderScroll() {
   }, { passive: true });
 }
 
-/* ── 10. Smooth Scroll (Safari fallback) ────────────────────────────────── */
-
-function initSmoothScroll() {
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', e => {
-      const id     = anchor.getAttribute('href').slice(1);
-      const target = document.getElementById(id);
-      if (!target) return;
-      e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
-}
-
-/* ── 11. Boot ───────────────────────────────────────────────────────────── */
+/* ── 11. Boot & Safety Fallbacks ────────────────────────────────────────── */
 
 function boot() {
-  /* FIX F5 — body.is-ready was referenced in CSS but never set by JS */
   document.body.classList.add('is-ready');
 
-  /* DOM builds must happen before GSAP queries those elements */
   buildStackGrid();
   buildProjectGrid();
 
-  /*
-   * FIX F7: window.onload guarantees deferred scripts have executed.
-   * Script order in HTML (all defer):
-   *   1. three.min.js → 2. gsap.min.js → 3. ScrollTrigger.min.js → 4. script.js
-   * By DOMContentLoaded all four have parsed; by load event fully evaluated.
-   */
   const afterLoad = () => {
-    if (typeof THREE !== 'undefined') initCanvas();
-    if (typeof gsap  !== 'undefined') initAnimations();
+    // 3D Canvas initialization
+    if (typeof THREE !== 'undefined') {
+      initCanvas();
+    }
+
+    // GSAP Initialization with Adblock/Network Drop Fallback
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !reduceMotion) {
+      initAnimations();
+    } else {
+      // SAFETY FALLBACK: If GSAP fails to load (e.g., adblocker) or user prefers reduced motion,
+      // we must force all hidden elements to be visible so the page isn't blank.
+      document.querySelectorAll('.reveal').forEach(el => {
+        el.style.opacity   = '1';
+        el.style.transform = 'none';
+      });
+    }
   };
 
   if (document.readyState === 'complete') {
@@ -699,10 +619,8 @@ function boot() {
   initMobileMenu();
   initPdfModal();
   initHeaderScroll();
-  initSmoothScroll();
 }
 
-/* Entry point */
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', boot);
 } else {
