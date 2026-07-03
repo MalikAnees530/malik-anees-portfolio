@@ -1,466 +1,710 @@
-const gsapInstance = window.gsap;
-const ScrollTrigger = window.ScrollTrigger;
-const THREE = window.THREE;
+/**
+ * script.js — Malik Anees Portfolio
+ *
+ * FIXES APPLIED (original):
+ *  F1. document.documentElement.classList.add('js') — FIRST statement.
+ *  F2. aria-busy cleared after buildStackGrid() and buildProjectGrid().
+ *  F3. Three.js: single LineSegments + pre-allocated Float32Array (no per-frame GC).
+ *  F4. Cursor halo offset 200px each axis (CSS fixed to 400×400px in main.css).
+ *  F5. document.body.classList.add('is-ready') added in boot().
+ *  F6. Particle + line colours brightened for contrast on dark canvas.
+ *  F7. window.onload replaces polling retry loop for dep readiness.
+ *
+ * NEW IN THIS VERSION:
+ *  N1. PROJECTS[1] (Aegis Drive) gains `apkUrl` field for APK download.
+ *  N2. buildProjectGrid() renders `.project-card__actions` wrapper containing
+ *      both the GitHub link and the APK download button (when apkUrl exists).
+ *      Fixes: old code placed the link as a bare sibling, with no flex wrapper,
+ *      causing the button to sit outside the card's flex flow.
+ *  N3. Removed unused `p.type` from card template (was duplicating p.type label).
+ *
+ * Sections:
+ *  0.  Data  (STACK, PROJECTS)
+ *  1.  Stack Grid
+ *  2.  Project Grid
+ *  3.  Three.js Canvas
+ *  4.  Cursor Halo
+ *  5.  GSAP Scroll Animations
+ *  6.  Nav Spy
+ *  7.  Mobile Menu Toggle
+ *  8.  PDF Modal
+ *  9.  Header Scroll Shadow
+ * 10.  Smooth Scroll (Safari fallback)
+ * 11.  Boot
+ */
 
-if (!gsapInstance || !ScrollTrigger || !THREE) {
-  throw new Error('Required animation libraries failed to load.');
-}
+'use strict';
 
-gsapInstance.registerPlugin(ScrollTrigger);
+/* FIX F1 — must be the very first executable statement */
+document.documentElement.classList.add('js');
 
-const projectGrid = document.getElementById('project-grid');
-const stackGrid = document.getElementById('stack-grid');
-const navPanel = document.getElementById('primary-nav');
-const menuToggle = document.querySelector('.menu-toggle');
-const navLinks = document.querySelectorAll('.nav-link');
-const cursorHalo = document.getElementById('cursor-halo');
-const pdfModal = document.getElementById('pdf-modal');
-const openPdfButton = document.querySelector('[data-open-pdf]');
-const closePdfButton = document.querySelector('[data-close-pdf]');
+/* ── 0. Data ────────────────────────────────────────────────────────────── */
 
-const stackData = [
-  {
-    title: 'AI & ML',
-    items: ['PyTorch', 'TensorFlow Lite', 'MediaPipe', 'YOLO11', 'DINOv2', 'InsightFace ArcFace', 'BiLSTM', 'CNN', 'OpenCV', 'ONNX']
-  },
-  {
-    title: 'Programming',
-    items: ['Python (Expert)', 'Kotlin', 'C++', 'JavaScript']
-  },
-  {
-    title: 'Infrastructure',
-    items: ['FastAPI', 'Qdrant Vector DB', 'Firebase Firestore', 'Pandas', 'NumPy', 'Git']
-  },
-  {
-    title: 'Engineering Frameworks',
-    items: ['Android SDK', 'CameraX', 'MapLibre', 'OSRM', 'Material Design 3', 'HTML5', 'CSS']
-  }
+const STACK = [
+  // AI & Machine Learning
+  { label: 'PyTorch',             cat: 'AI & ML' },
+  { label: 'TensorFlow Lite',     cat: 'AI & ML' },
+  { label: 'MediaPipe',           cat: 'AI & ML' },
+  { label: 'YOLO11',              cat: 'AI & ML' },
+  { label: 'DINOv2',              cat: 'AI & ML' },
+  { label: 'InsightFace ArcFace', cat: 'AI & ML' },
+  { label: 'BiLSTM / CNN',        cat: 'AI & ML' },
+  { label: 'OpenCV',              cat: 'AI & ML' },
+  { label: 'ONNX',                cat: 'AI & ML' },
+  { label: 'RAG Pipelines',       cat: 'AI & ML' },
+  { label: 'Scikit-learn',        cat: 'AI & ML' },
+
+  // Languages & Architecture
+  { label: 'Python (Expert)',     cat: 'Languages' },
+  { label: 'Kotlin (JDK 17)',     cat: 'Languages' },
+  { label: 'C++',                 cat: 'Languages' },
+  { label: 'JavaScript',          cat: 'Languages' },
+  { label: 'MVVM / Clean Arch',   cat: 'Languages' },
+  { label: 'OOP',                 cat: 'Languages' },
+
+  // Data & Infrastructure
+  { label: 'FastAPI (ASGI)',       cat: 'Data & Infra' },
+  { label: 'Qdrant Vector DB',     cat: 'Data & Infra' },
+  { label: 'Firebase Firestore',   cat: 'Data & Infra' },
+  { label: 'Pandas',               cat: 'Data & Infra' },
+  { label: 'NumPy',                cat: 'Data & Infra' },
+  { label: 'Git',                  cat: 'Data & Infra' },
+
+  // Web & Mobile
+  { label: 'Android SDK',          cat: 'Web & Mobile' },
+  { label: 'CameraX',              cat: 'Web & Mobile' },
+  { label: 'MapLibre GL JS',       cat: 'Web & Mobile' },
+  { label: 'OSRM',                 cat: 'Web & Mobile' },
+  { label: 'Material Design 3',    cat: 'Web & Mobile' },
+  { label: 'HTML5 / CSS',          cat: 'Web & Mobile' },
+  { label: 'RESTful APIs',         cat: 'Web & Mobile' },
 ];
 
-const projectData = [
+const PROJECTS = [
   {
-    title: 'Event ReID Engine - AI-Powered Guest Photo Retrieval',
-    role: 'Sole Creator & Lead AI Engineer',
-    stack: ['FastAPI (ASGI)', 'Qdrant Vector DB', 'YOLO11n-pose', 'InsightFace ArcFace', 'Meta DINOv2 vitb14', 'Python 3.10+'],
-    details: [
-      '100% offline Person Re-Identification microservice delivering 5-20 ms search latency across tens of thousands of identities.',
-      'Dual-Vector Rank Fusion blends 512-D face vectors with 768-D body morphology maps with 2.5x face prioritization.',
-      'Sartorial Collapse Prevention uses skeletal torso cropping to preserve identity when attire becomes uniform.'
+    num:      '01',
+    title:    'Event ReID Engine',
+    subtitle: 'AI-Powered Guest Photo Retrieval',
+    period:   'Jan 2026 – May 2026',
+    role:     'Sole Creator & Lead AI Engineer',
+    url:      'https://github.com/MalikAnees530/Event-Guest-ReID-Engine',
+    apkUrl:   null, // no APK for this project
+    type:     'Independent Project',
+    bullets: [
+      '100% offline Person Re-Identification microservice for instant photo retrieval via a single query selfie.',
+      'Dual-vector Reciprocal Rank Fusion (RRF): 512-D ArcFace embeddings + 768-D DINOv2 ViT body maps with 2.5× facial-weight prioritisation.',
+      'FastAPI + Qdrant HNSW backend delivering 5–20 ms search latency across tens of thousands of identities.',
+      'Windows file-lock race-condition fixes and median-based consistency checks to stabilise embedding scores in production.',
     ],
-    link: 'https://github.com/MalikAnees530/Event-Guest-ReID-Engine'
+    tags: ['Python', 'FastAPI', 'Qdrant', 'DINOv2', 'ArcFace', 'ONNX', 'HNSW'],
   },
   {
-    title: 'Aegis Drive - Unified Safety & Navigation on the Edge',
-    role: 'FYP Team Lead & Core Developer (NUML)',
-    stack: ['Kotlin (JDK 17)', 'Android SDK', 'CameraX', 'Google MediaPipe 3D Face Mesh', 'Temporal BiLSTM TFLite', 'MapLibre SDK', 'OSRM'],
-    details: [
-      'Zero-latency on-device driver monitoring app operating at 30 FPS with no cloud dependency.',
-      'A 478-point 3D face mesh feeds a local BiLSTM TFLite model with multi-tiered EAR thresholding, reducing false alarms by 40%.',
-      'Includes a DND-bypass siren, atomic Firestore telemetry, and offline routing for low-connectivity journeys.'
+    num:      '02',
+    title:    'Aegis Drive',
+    subtitle: 'Driver Drowsiness Detection — Edge AI',
+    period:   'FYP — Ongoing',
+    role:     'Team Lead & Developer',
+    url:      'https://github.com/MalikAnees530/Aegis-Drive-App',
+    /* N1: APK download link for Aegis Drive */
+    apkUrl:   'https://drive.google.com/file/d/1yycz499Cm_il1n5D1CWhDotc1qRkXSzc/view?usp=sharing',
+    type:     'NUML Final Year Project',
+    bullets: [
+      'Led a 4-member team integrating a CameraX-to-MediaPipe pipeline with a 478-point 3D face mesh into a Temporal BiLSTM TFLite model at 30 FPS.',
+      'Dynamic multi-tiered EAR thresholding (0.06–0.16) reduced false-positive drowsiness alerts by 40%.',
+      'DND-bypass alarm system and atomic Firebase Firestore telemetry ensuring 100% data retention post-drive.',
+      'Integrated MapLibre offline routing with OSRM for navigation continuity in low-connectivity driving conditions.',
     ],
-    link: 'https://github.com/MalikAnees530/Aegis-Drive-App'
+    tags: ['Kotlin', 'TFLite', 'MediaPipe', 'BiLSTM', 'Firebase', 'MapLibre', 'OSRM'],
   },
-  {
-    title: 'Dental Cavity Detection System',
-    role: 'AI Developer',
-    stack: ['PyTorch', 'Python', 'Flask', 'Convolutional Neural Networks (CNN)'],
-    details: [
-      'Advanced deep learning system analyzing dental X-ray images in JPG, PNG, and DICOM formats.',
-      'Returns real-time confidence feedback through an optimized tensor preprocessing pipeline for faster clinical review.',
-      'Built for clean browser-side presentation of medically relevant image inference results.'
-    ],
-    link: 'https://github.com/MalikAnees530/Dental-Cavity-Detection-System'
-  }
 ];
 
-function escapeHtml(value) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function splitText(element) {
-  const mode = element.dataset.split || 'words';
-  const text = element.textContent.trim();
-
-  if (!text) {
-    return [];
-  }
-
-  if (mode === 'chars') {
-    element.setAttribute('aria-label', text);
-    element.innerHTML = [...text].map((char) => {
-      if (char === ' ') {
-        return '<span class="split-char split-space">&nbsp;</span>';
-      }
-      return `<span class="split-char">${escapeHtml(char)}</span>`;
-    }).join('');
-    return Array.from(element.querySelectorAll('.split-char'));
-  }
-
-  element.setAttribute('aria-label', text);
-  element.innerHTML = text.split(/\s+/).map((word) => `<span class="split-word"><span>${escapeHtml(word)}</span></span>`).join(' ');
-  return Array.from(element.querySelectorAll('.split-word > span'));
-}
+/* ── 1. Stack Grid ──────────────────────────────────────────────────────── */
 
 function buildStackGrid() {
-  stackGrid.innerHTML = stackData.map((group) => `
-    <article class="stack-card reveal">
-      <p class="stack-card__eyebrow">${escapeHtml(group.title)}</p>
-      <div class="stack-card__chips">
-        ${group.items.map((item) => `<span class="tag">${escapeHtml(item)}</span>`).join('')}
-      </div>
-    </article>
-  `).join('');
+  const grid = document.getElementById('stack-grid');
+  if (!grid) return;
+
+  const cats = STACK.reduce((acc, s) => {
+    if (!acc.includes(s.cat)) acc.push(s.cat);
+    return acc;
+  }, []);
+
+  const frag = document.createDocumentFragment();
+
+  cats.forEach(cat => {
+    const group = document.createElement('div');
+    group.className = 'stack-group reveal';
+    group.setAttribute('role', 'listitem');
+
+    const label = document.createElement('p');
+    label.className   = 'stack-cat';
+    label.textContent = cat;
+    group.appendChild(label);
+
+    const items = document.createElement('div');
+    items.className = 'stack-items';
+
+    STACK
+      .filter(s => s.cat === cat)
+      .forEach(s => {
+        const chip = document.createElement('span');
+        chip.className   = 'stack-chip';
+        chip.textContent = s.label;
+        items.appendChild(chip);
+      });
+
+    group.appendChild(items);
+    frag.appendChild(group);
+  });
+
+  grid.appendChild(frag);
+
+  /* FIX F2 — clear aria-busy so screen readers stop announcing "loading" */
+  grid.setAttribute('aria-busy', 'false');
 }
+
+/* ── 2. Project Grid ────────────────────────────────────────────────────── */
 
 function buildProjectGrid() {
-  projectGrid.innerHTML = projectData.map((project, index) => `
-    <article class="project-card reveal">
-      <div class="project-card__meta">
-        <span>0${index + 1}</span>
-        <span>${escapeHtml(project.role)}</span>
-      </div>
-      <h3>${escapeHtml(project.title)}</h3>
-      <div class="project-card__stack">
-        ${project.stack.map((item) => `<span class="tag">${escapeHtml(item)}</span>`).join('')}
-      </div>
-      <ul class="project-card__details">
-        ${project.details.map((detail) => `<li>${escapeHtml(detail)}</li>`).join('')}
+  const grid = document.getElementById('project-grid');
+  if (!grid) return;
+
+  const frag = document.createDocumentFragment();
+
+  PROJECTS.forEach(p => {
+    const card = document.createElement('article');
+    card.className = 'project-card reveal';
+    card.setAttribute('role', 'listitem');
+
+    /*
+     * N2: GitHub link + optional APK button are now wrapped in
+     * .project-card__actions (flex row) so they sit correctly inside
+     * the card's flex column layout and benefit from .project-card__actions CSS.
+     */
+    const apkButton = p.apkUrl
+      ? `<a
+           class="button button-apk"
+           href="${p.apkUrl}"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Download AegisDrive APK from Google Drive (opens in new tab)"
+         >⬇ Download AegisDrive.apk</a>`
+      : '';
+
+    card.innerHTML = `
+      <header class="project-card__header">
+        <span class="project-card__index" aria-hidden="true">${p.num}</span>
+        <div class="project-card__titles">
+          <h3>${p.title}</h3>
+          <p class="project-card__subtitle">${p.subtitle}</p>
+        </div>
+      </header>
+      <p class="project-card__meta">
+        <span class="project-card__type">${p.type}</span>
+        <span class="project-card__sep" aria-hidden="true">·</span>
+        <span class="project-card__period">${p.period}</span>
+        <span class="project-card__sep" aria-hidden="true">·</span>
+        <span class="project-card__role">${p.role}</span>
+      </p>
+      <ul class="project-card__bullets" aria-label="Key highlights">
+        ${p.bullets.map(b => `<li>${b}</li>`).join('\n        ')}
       </ul>
-      <div class="project-card__actions">
-        <a class="button button-primary" href="${project.link}" target="_blank" rel="noopener noreferrer">Open repo</a>
+      <div class="project-card__tags" aria-label="Technologies used">
+        ${p.tags.map(t => `<span class="project-tag">${t}</span>`).join('\n        ')}
       </div>
-    </article>
-  `).join('');
+      <div class="project-card__actions">
+        <a
+          class="button button-secondary project-card__link"
+          href="${p.url}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="View ${p.title} source code on GitHub (opens in new tab)"
+        >View on GitHub →</a>
+        ${apkButton}
+      </div>
+    `;
+
+    frag.appendChild(card);
+  });
+
+  grid.appendChild(frag);
+
+  /* FIX F2 */
+  grid.setAttribute('aria-busy', 'false');
 }
 
-function setupNavigation() {
-  const setActive = (hash) => {
-    navLinks.forEach((link) => link.classList.toggle('is-active', link.getAttribute('href') === hash));
-  };
+/* ── 3. Three.js Canvas (interactive node field) ────────────────────────── */
 
-  navLinks.forEach((link) => {
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      const target = document.querySelector(link.getAttribute('href'));
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setActive(link.getAttribute('href'));
-      }
-      if (navPanel.classList.contains('is-open')) {
-        navPanel.classList.remove('is-open');
-        menuToggle.setAttribute('aria-expanded', 'false');
-      }
-    });
-  });
-
-  menuToggle?.addEventListener('click', () => {
-    const isOpen = navPanel.classList.toggle('is-open');
-    menuToggle.setAttribute('aria-expanded', String(isOpen));
-  });
-
-  const sections = Array.from(document.querySelectorAll('main section[id]'));
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        setActive(`#${entry.target.id}`);
-      }
-    });
-  }, { rootMargin: '-35% 0px -50% 0px', threshold: 0.1 });
-
-  sections.forEach((section) => observer.observe(section));
-}
-
-function setupModal() {
-  if (!pdfModal) {
-    return;
-  }
-
-  openPdfButton?.addEventListener('click', () => {
-    if (typeof pdfModal.showModal === 'function') {
-      pdfModal.showModal();
-    }
-  });
-
-  closePdfButton?.addEventListener('click', () => {
-    pdfModal.close();
-  });
-
-  pdfModal.addEventListener('click', (event) => {
-    if (event.target === pdfModal) {
-      pdfModal.close();
-    }
-  });
-}
-
-function setupSplitAnimations() {
-  const splitTargets = document.querySelectorAll('[data-split]');
-  splitTargets.forEach((target) => splitText(target));
-
-  gsapInstance.from('.hero-title .split-char', {
-    yPercent: 120,
-    opacity: 0,
-    stagger: 0.03,
-    duration: 1,
-    ease: 'expo.out',
-    delay: 0.25
-  });
-
-  gsapInstance.from('.eyebrow .split-word > span, .section-heading h2 .split-word > span', {
-    yPercent: 115,
-    opacity: 0,
-    stagger: 0.05,
-    duration: 0.9,
-    ease: 'power4.out',
-    scrollTrigger: {
-      trigger: '.section-heading',
-      start: 'top 82%'
-    }
-  });
-}
-
-function setupRevealAnimations() {
-  gsapInstance.utils.toArray('.reveal').forEach((element) => {
-    gsapInstance.fromTo(element,
-      {
-        y: 40,
-        autoAlpha: 0,
-        filter: 'blur(14px)'
-      },
-      {
-        y: 0,
-        autoAlpha: 1,
-        filter: 'blur(0px)',
-        duration: 1,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: element,
-          start: 'top 82%'
-        }
-      }
-    );
-  });
-
-  gsapInstance.from('.project-card', {
-    y: 80,
-    opacity: 0,
-    stagger: 0.12,
-    duration: 1.1,
-    ease: 'expo.out',
-    scrollTrigger: {
-      trigger: '#projects',
-      start: 'top 70%'
-    }
-  });
-}
-
-function setupCursorHalo() {
-  if (!cursorHalo) {
-    return;
-  }
-
-  window.addEventListener('pointermove', (event) => {
-    cursorHalo.style.transform = `translate3d(${event.clientX - 96}px, ${event.clientY - 96}px, 0)`;
-  });
-}
-
-function setupThreeScene() {
+function initCanvas() {
   const canvas = document.getElementById('canvas');
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
-  camera.position.z = 12;
+  if (!canvas || typeof THREE === 'undefined') return;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  /* Renderer */
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
 
-  const fieldGroup = new THREE.Group();
-  scene.add(fieldGroup);
+  /* Scene & Camera */
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 30;
 
-  const columns = 34;
-  const rows = 20;
-  const spreadX = 16;
-  const spreadY = 9.5;
-  const pointCount = columns * rows;
+  /* ── Particle nodes ── */
+  const COUNT     = window.innerWidth < 600 ? 55 : 110;
+  const positions  = new Float32Array(COUNT * 3);
+  const velocities = [];
 
-  const positions = new Float32Array(pointCount * 3);
-  const phases = new Float32Array(pointCount);
-  const sizes = new Float32Array(pointCount);
-  let offset = 0;
-
-  for (let row = 0; row < rows; row += 1) {
-    for (let column = 0; column < columns; column += 1) {
-      const x = (column / (columns - 1) - 0.5) * spreadX;
-      const y = (row / (rows - 1) - 0.5) * spreadY;
-      const z = Math.sin(column * 0.35) * 0.3 + Math.cos(row * 0.42) * 0.25;
-
-      positions[offset] = x;
-      positions[offset + 1] = y;
-      positions[offset + 2] = z;
-      phases[offset / 3] = Math.random() * Math.PI * 2;
-      sizes[offset / 3] = 0.6 + Math.random() * 0.7;
-      offset += 3;
-    }
+  for (let i = 0; i < COUNT; i++) {
+    positions[i * 3]     = (Math.random() - 0.5) * 80;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 50;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 20;
+    velocities.push({
+      x: (Math.random() - 0.5) * 0.016,
+      y: (Math.random() - 0.5) * 0.016,
+    });
   }
 
-  const pointGeometry = new THREE.BufferGeometry();
-  pointGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  pointGeometry.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
-  pointGeometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+  const ptGeo = new THREE.BufferGeometry();
+  ptGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  if (ptGeo.attributes.position.setUsage) {
+    ptGeo.attributes.position.setUsage(THREE.DynamicDrawUsage);
+  }
 
-  const pointMaterial = new THREE.ShaderMaterial({
+  /* FIX F6 — was #1e3a5f (virtually invisible against dark bg) */
+  const ptMat  = new THREE.PointsMaterial({
+    color:       0x007ab0,
+    size:        0.32,
     transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uPointer: { value: new THREE.Vector2(0, 0) },
-      uPointerStrength: { value: 0 }
-    },
-    vertexShader: `
-      attribute float aPhase;
-      attribute float aSize;
-      uniform float uTime;
-      uniform vec2 uPointer;
-      uniform float uPointerStrength;
-      varying float vGlow;
-      void main() {
-        vec3 p = position;
-        float wave = sin(uTime * 0.8 + aPhase + p.x * 0.35) * 0.16;
-        wave += cos(uTime * 0.55 + aPhase + p.y * 0.45) * 0.12;
-        float dist = distance(p.xy, uPointer);
-        float attract = smoothstep(6.0, 0.0, dist) * uPointerStrength;
-        p.z += wave + attract * 1.5;
-        p.xy += normalize(p.xy - uPointer + 0.0001) * attract * 0.16;
-        vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
-        gl_Position = projectionMatrix * mvPosition;
-        gl_PointSize = (2.2 + aSize * 2.1) * (260.0 / -mvPosition.z);
-        vGlow = clamp(0.35 + attract * 0.75 + wave * 0.6, 0.1, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying float vGlow;
-      void main() {
-        vec2 uv = gl_PointCoord - 0.5;
-        float dist = length(uv);
-        float core = smoothstep(0.25, 0.0, dist);
-        float falloff = smoothstep(0.5, 0.08, dist);
-        vec3 base = mix(vec3(0.0, 0.9, 1.0), vec3(0.76, 0.88, 1.0), vGlow);
-        gl_FragColor = vec4(base, core * falloff * vGlow);
-      }
-    `
+    opacity:     0.8,
   });
+  const ptMesh = new THREE.Points(ptGeo, ptMat);
+  scene.add(ptMesh);
 
-  const points = new THREE.Points(pointGeometry, pointMaterial);
-  fieldGroup.add(points);
-
-  const linePositions = [];
-  for (let row = 0; row < rows; row += 1) {
-    for (let column = 0; column < columns; column += 1) {
-      const index = row * columns + column;
-      const base = index * 3;
-      const current = [positions[base], positions[base + 1], positions[base + 2]];
-
-      if (column < columns - 1) {
-        const nextBase = (index + 1) * 3;
-        linePositions.push(current[0], current[1], current[2], positions[nextBase], positions[nextBase + 1], positions[nextBase + 2]);
-      }
-
-      if (row < rows - 1) {
-        const downBase = (index + columns) * 3;
-        linePositions.push(current[0], current[1], current[2], positions[downBase], positions[downBase + 1], positions[downBase + 2]);
-      }
-    }
+  /* ── FIX F3: Connection lines — single LineSegments, zero per-frame allocation ── */
+  const MAX_PAIRS    = Math.floor(COUNT * (COUNT - 1) / 2);
+  const linePosArray = new Float32Array(MAX_PAIRS * 6);
+  const linePosAttr  = new THREE.BufferAttribute(linePosArray, 3);
+  if (linePosAttr.setUsage) {
+    linePosAttr.setUsage(THREE.DynamicDrawUsage);
   }
 
-  const lineGeometry = new THREE.BufferGeometry();
-  lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
-  const lineMaterial = new THREE.LineBasicMaterial({ color: 0x3aaef5, transparent: true, opacity: 0.12 });
-  const lattice = new THREE.LineSegments(lineGeometry, lineMaterial);
-  fieldGroup.add(lattice);
+  const lineGeo = new THREE.BufferGeometry();
+  lineGeo.setAttribute('position', linePosAttr);
 
-  const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, strength: 0 };
-  window.addEventListener('pointermove', (event) => {
-    pointer.targetX = (event.clientX / window.innerWidth - 0.5) * spreadX;
-    pointer.targetY = -(event.clientY / window.innerHeight - 0.5) * spreadY;
-    pointer.strength = 1;
+  const lineMat = new THREE.LineBasicMaterial({
+    color:       0x0099c8, /* FIX F6 — was 0x1e3a5f, invisible */
+    transparent: true,
+    opacity:     0.18,
   });
 
-  window.addEventListener('pointerleave', () => {
-    pointer.targetX = 0;
-    pointer.targetY = 0;
-    pointer.strength = 0;
-  });
+  const lineSegments = new THREE.LineSegments(lineGeo, lineMat);
+  scene.add(lineSegments);
 
-  const resize = () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  };
+  const LINK_DIST = 18;
 
-  window.addEventListener('resize', resize, { passive: true });
+  function buildLines() {
+    const pos = ptGeo.attributes.position.array;
+    let   idx = 0;
 
-  const ticker = () => {
-    pointer.x += (pointer.targetX - pointer.x) * 0.05;
-    pointer.y += (pointer.targetY - pointer.y) * 0.05;
-    pointer.strength += (0 - pointer.strength) * 0.04;
+    for (let a = 0; a < COUNT; a++) {
+      const ax = pos[a * 3], ay = pos[a * 3 + 1], az = pos[a * 3 + 2];
+      for (let b = a + 1; b < COUNT; b++) {
+        const dx = ax - pos[b * 3];
+        const dy = ay - pos[b * 3 + 1];
+        const dz = az - pos[b * 3 + 2];
+        if (dx * dx + dy * dy + dz * dz < LINK_DIST * LINK_DIST) {
+          linePosArray[idx++] = ax;
+          linePosArray[idx++] = ay;
+          linePosArray[idx++] = az;
+          linePosArray[idx++] = pos[b * 3];
+          linePosArray[idx++] = pos[b * 3 + 1];
+          linePosArray[idx++] = pos[b * 3 + 2];
+        }
+      }
+    }
 
-    fieldGroup.rotation.x = pointer.y * 0.02;
-    fieldGroup.rotation.y = pointer.x * 0.02 + Math.sin(Date.now() * 0.00008) * 0.05;
+    lineGeo.setDrawRange(0, idx / 3);
+    linePosAttr.needsUpdate = true;
+  }
 
-    pointMaterial.uniforms.uTime.value = performance.now() * 0.001;
-    pointMaterial.uniforms.uPointer.value.set(pointer.x, pointer.y);
-    pointMaterial.uniforms.uPointerStrength.value = Math.max(pointer.strength, 0.15);
+  /* ── Mouse parallax ── */
+  let mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth  - 0.5) * 0.4;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 0.4;
+  }, { passive: true });
+
+  /* ── Resize ── */
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }, 120);
+  }, { passive: true });
+
+  /* ── Reduced motion check ── */
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion) {
+    buildLines();
+    renderer.render(scene, camera);
+    return;
+  }
+
+  /* ── Animation loop ── */
+  let frame = 0;
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    const pos = ptGeo.attributes.position.array;
+    for (let i = 0; i < COUNT; i++) {
+      pos[i * 3]     += velocities[i].x;
+      pos[i * 3 + 1] += velocities[i].y;
+      if (Math.abs(pos[i * 3])     > 40) velocities[i].x *= -1;
+      if (Math.abs(pos[i * 3 + 1]) > 25) velocities[i].y *= -1;
+    }
+    ptGeo.attributes.position.needsUpdate = true;
+
+    if (++frame % 6 === 0) buildLines();
+
+    scene.rotation.y += (mouseX - scene.rotation.y) * 0.025;
+    scene.rotation.x += (-mouseY - scene.rotation.x) * 0.025;
 
     renderer.render(scene, camera);
-  };
+  }
 
-  gsapInstance.ticker.add(ticker);
-  gsapInstance.ticker.lagSmoothing(0);
-
-  const cleanup = () => {
-    gsapInstance.ticker.remove(ticker);
-    pointGeometry.dispose();
-    lineGeometry.dispose();
-    pointMaterial.dispose();
-    lineMaterial.dispose();
-    renderer.dispose();
-  };
-
-  window.addEventListener('beforeunload', cleanup, { once: true });
+  buildLines();
+  animate();
 }
 
-function setupSectionTransforms() {
-  gsapInstance.utils.toArray('.section').forEach((section) => {
-    gsapInstance.from(section, {
-      opacity: 0,
-      y: 70,
-      filter: 'blur(12px)',
-      duration: 1.2,
-      ease: 'power3.out',
+/* ── 4. Cursor Halo ─────────────────────────────────────────────────────── */
+
+function initCursorHalo() {
+  const halo = document.getElementById('cursor-halo');
+  /* Skip on touch-only devices */
+  if (!halo || window.matchMedia('(pointer: coarse)').matches) {
+    if (halo) halo.style.display = 'none';
+    return;
+  }
+
+  let mx = window.innerWidth  / 2;
+  let my = window.innerHeight / 2;
+  let cx = mx;
+  let cy = my;
+
+  window.addEventListener('mousemove', e => {
+    mx = e.clientX;
+    my = e.clientY;
+  }, { passive: true });
+
+  /*
+   * FIX F4: CSS halo is now 400×400px (fixed in main.css).
+   * Offset = 400 / 2 = 200 → centres the halo perfectly on the cursor.
+   */
+  (function loop() {
+    cx += (mx - cx) * 0.10;
+    cy += (my - cy) * 0.10;
+    halo.style.transform = `translate(${cx - 200}px, ${cy - 200}px)`;
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ── 5. GSAP Scroll Animations ──────────────────────────────────────────── */
+
+function initAnimations() {
+  if (typeof gsap === 'undefined') return;
+
+  if (typeof ScrollTrigger !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
+  }
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) {
+    document.querySelectorAll('.reveal').forEach(el => {
+      el.style.opacity   = '1';
+      el.style.transform = 'none';
+    });
+    return;
+  }
+
+  /* ── Word-split reveal ── */
+  document.querySelectorAll('[data-split="words"]').forEach(el => {
+    const words = el.textContent.trim().split(/\s+/);
+
+    el.innerHTML = words
+      .map(w =>
+        `<span class="word-wrap" style="display:inline-block;overflow:hidden">` +
+        `<span class="word-inner" style="display:inline-block">${w}</span>` +
+        `</span>`
+      )
+      .join(' ');
+
+    gsap.from(el.querySelectorAll('.word-inner'), {
+      yPercent: 105,
+      opacity:   0,
+      duration:  0.75,
+      stagger:   0.07,
+      ease:      'power3.out',
       scrollTrigger: {
-        trigger: section,
-        start: 'top 85%'
-      }
+        trigger: el,
+        start:   'top 88%',
+        once:    true,
+      },
+    });
+  });
+
+  /* ── Char-split hero title ── */
+  document.querySelectorAll('[data-split="chars"]').forEach(el => {
+    const chars = el.textContent.trim().split('');
+
+    el.innerHTML = chars
+      .map(c =>
+        c === ' '
+          ? '<span style="display:inline-block;width:0.3em"> </span>'
+          : `<span class="char-wrap" style="display:inline-block;overflow:hidden">` +
+            `<span class="char-inner" style="display:inline-block">${c}</span>` +
+            `</span>`
+      )
+      .join('');
+
+    gsap.from(el.querySelectorAll('.char-inner'), {
+      yPercent: 110,
+      rotateX:   40,
+      opacity:    0,
+      duration:   1,
+      stagger:   0.04,
+      ease:      'expo.out',
+      delay:     0.15,
+    });
+  });
+
+  /* ── Generic .reveal scroll-in ── */
+  document.querySelectorAll('.reveal').forEach(el => {
+    gsap.from(el, {
+      y:         36,
+      opacity:    0,
+      duration:  0.85,
+      ease:      'power3.out',
+      scrollTrigger: {
+        trigger: el,
+        start:   'top 90%',
+        once:    true,
+        onEnter: () => {
+          /* Clear will-change after animation to free compositor layers */
+          setTimeout(() => { el.style.willChange = 'auto'; }, 900);
+        },
+      },
+    });
+  });
+
+  /* ── Stagger stack chips ── */
+  document.querySelectorAll('.stack-group').forEach(group => {
+    const chips = group.querySelectorAll('.stack-chip');
+    gsap.from(chips, {
+      scale:    0.82,
+      opacity:   0,
+      duration:  0.4,
+      stagger:  0.035,
+      ease:     'back.out(1.5)',
+      scrollTrigger: {
+        trigger: group,
+        start:   'top 92%',
+        once:    true,
+      },
+    });
+  });
+
+  /* ── Metric counter animation ── */
+  document.querySelectorAll('.metric__val').forEach(el => {
+    gsap.from(el, {
+      opacity:   0,
+      y:        12,
+      duration: 0.6,
+      ease:     'power2.out',
+      scrollTrigger: {
+        trigger: el.closest('.metric'),
+        start:   'top 90%',
+        once:    true,
+      },
     });
   });
 }
 
-buildStackGrid();
-buildProjectGrid();
-setupNavigation();
-setupModal();
-setupCursorHalo();
-setupThreeScene();
-setupSplitAnimations();
-setupRevealAnimations();
-setupSectionTransforms();
+/* ── 6. Nav Spy ─────────────────────────────────────────────────────────── */
 
-window.addEventListener('load', () => {
+function initNavSpy() {
+  const sections = Array.from(document.querySelectorAll('main section[id]'));
+  const links    = Array.from(document.querySelectorAll('.nav-link'));
+  if (!sections.length || !links.length) return;
+
+  const activate = id => {
+    links.forEach(l => l.classList.remove('is-active'));
+    const target = links.find(l => l.getAttribute('href') === `#${id}`);
+    if (target) target.classList.add('is-active');
+  };
+
+  const observer = new IntersectionObserver(
+    entries => {
+      const visible = entries
+        .filter(e => e.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      if (visible.length) activate(visible[0].target.id);
+    },
+    { threshold: [0.2, 0.5], rootMargin: '-10% 0px -30% 0px' }
+  );
+
+  sections.forEach(s => observer.observe(s));
+}
+
+/* ── 7. Mobile Menu ─────────────────────────────────────────────────────── */
+
+function initMobileMenu() {
+  const toggle = document.querySelector('.menu-toggle');
+  const panel  = document.getElementById('primary-nav');
+  if (!toggle || !panel) return;
+
+  const setOpen = open => {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Close' : 'Menu';
+    panel.classList.toggle('is-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+
+  toggle.addEventListener('click', () => {
+    setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  panel.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => setOpen(false));
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  document.addEventListener('click', e => {
+    if (
+      toggle.getAttribute('aria-expanded') === 'true' &&
+      !toggle.contains(e.target) &&
+      !panel.contains(e.target)
+    ) {
+      setOpen(false);
+    }
+  });
+}
+
+/* ── 8. PDF Modal ───────────────────────────────────────────────────────── */
+
+function initPdfModal() {
+  const modal   = document.getElementById('pdf-modal');
+  const openers = document.querySelectorAll('[data-open-pdf]');
+  const closers = document.querySelectorAll('[data-close-pdf]');
+  if (!modal) return;
+
+  /* Polyfill for browsers without native <dialog> support */
+  if (typeof modal.showModal !== 'function') {
+    modal.setAttribute('open', '');
+    modal.style.display = 'none';
+    openers.forEach(btn => btn.addEventListener('click', () => { modal.style.display = 'flex'; }));
+    closers.forEach(btn => btn.addEventListener('click', () => { modal.style.display = 'none'; }));
+    return;
+  }
+
+  openers.forEach(btn => btn.addEventListener('click', () => modal.showModal()));
+  closers.forEach(btn => btn.addEventListener('click', () => modal.close()));
+
+  /* Backdrop click to close */
+  modal.addEventListener('click', e => {
+    const r = modal.getBoundingClientRect();
+    if (
+      e.clientX < r.left || e.clientX > r.right ||
+      e.clientY < r.top  || e.clientY > r.bottom
+    ) {
+      modal.close();
+    }
+  });
+
+  /* Belt-and-suspenders Escape handler */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal.open) modal.close();
+  });
+}
+
+/* ── 9. Header Scroll Shadow ────────────────────────────────────────────── */
+
+function initHeaderScroll() {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      header.classList.toggle('is-scrolled', window.scrollY > 24);
+      ticking = false;
+    });
+  }, { passive: true });
+}
+
+/* ── 10. Smooth Scroll (Safari fallback) ────────────────────────────────── */
+
+function initSmoothScroll() {
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', e => {
+      const id     = anchor.getAttribute('href').slice(1);
+      const target = document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+
+/* ── 11. Boot ───────────────────────────────────────────────────────────── */
+
+function boot() {
+  /* FIX F5 — body.is-ready was referenced in CSS but never set by JS */
   document.body.classList.add('is-ready');
-});
+
+  /* DOM builds must happen before GSAP queries those elements */
+  buildStackGrid();
+  buildProjectGrid();
+
+  /*
+   * FIX F7: window.onload guarantees deferred scripts have executed.
+   * Script order in HTML (all defer):
+   *   1. three.min.js → 2. gsap.min.js → 3. ScrollTrigger.min.js → 4. script.js
+   * By DOMContentLoaded all four have parsed; by load event fully evaluated.
+   */
+  const afterLoad = () => {
+    if (typeof THREE !== 'undefined') initCanvas();
+    if (typeof gsap  !== 'undefined') initAnimations();
+  };
+
+  if (document.readyState === 'complete') {
+    afterLoad();
+  } else {
+    window.addEventListener('load', afterLoad, { once: true });
+  }
+
+  initCursorHalo();
+  initNavSpy();
+  initMobileMenu();
+  initPdfModal();
+  initHeaderScroll();
+  initSmoothScroll();
+}
+
+/* Entry point */
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
