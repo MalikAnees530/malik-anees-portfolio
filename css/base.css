@@ -349,6 +349,15 @@ main { position: relative; z-index: 2; }
   transform: translateY(-3px);
 }
 
+/* Card 3D tilt (JS-driven, desktop pointers only) — JS controls the transform,
+   so give it a snappier transition and keep the glow smooth. */
+.project-card.tilt,
+.cert-card.tilt {
+  will-change: transform;
+  transition: transform 120ms ease-out,
+              border-color var(--transition), box-shadow var(--transition);
+}
+
 /* ── 9. Hero Section ───────────────────────────────────────── */
 .hero-section {
   min-height: calc(100svh - var(--nav-h));

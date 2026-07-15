@@ -638,6 +638,39 @@ function initAnimations() {
       scrollTrigger: { trigger: el.closest('.proof__item'), start: 'top 92%', once: true },
     });
   });
+
+  // Architecture diagrams "draw" themselves in, left to right (shows flow direction).
+  document.querySelectorAll('.flow').forEach(flow => {
+    const parts = flow.querySelectorAll('.flow__stage, .flow__arrow');
+    gsap.from(parts, {
+      opacity:  0,
+      x:       -12,
+      duration: 0.4,
+      stagger:  0.08,
+      ease:    'power2.out',
+      scrollTrigger: { trigger: flow, start: 'top 85%', once: true },
+    });
+  });
+}
+
+/* ── 5b. Card 3D tilt (desktop pointers only) ───────────────────────────── */
+
+function initCardTilt() {
+  // Off for touch and reduced-motion users — a mouse-only flourish.
+  if (REDUCE_MOTION || window.matchMedia('(pointer: coarse)').matches) return;
+
+  const MAX = 5; // degrees
+  document.querySelectorAll('.project-card, .cert-card').forEach(card => {
+    card.classList.add('tilt');
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width  - 0.5;
+      const py = (e.clientY - r.top)  / r.height - 0.5;
+      card.style.transform =
+        `perspective(900px) rotateX(${(-py * MAX).toFixed(2)}deg) rotateY(${(px * MAX).toFixed(2)}deg) translateY(-4px)`;
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
 }
 
 /* ── 6. Nav Spy ─────────────────────────────────────────────────────────── */
@@ -787,6 +820,7 @@ function boot() {
   initMobileMenu();
   initPdfModal();
   initHeaderScroll();
+  initCardTilt();
 }
 
 if (document.readyState === 'loading') {
