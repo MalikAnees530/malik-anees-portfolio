@@ -14,7 +14,7 @@
   --line-soft:        rgba(165, 196, 255, 0.09);
   --text-primary:     #eef4ff;
   --text-secondary:   #8a9ab8;
-  --text-dim:         #5a6a88;
+  --text-dim:         #78899f;   /* AA: 5.4:1 on --bg-primary for small meta text */
   --accent-cyan:      #00e5ff;
   --accent-orange:    #ff8a3d;
   --accent-cyan-dim:  rgba(0, 229, 255, 0.15);
@@ -28,9 +28,60 @@
   --nav-h:            72px;
   --scroll-pad:       96px;
   --transition:       180ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  /* Semantic aliases — proof-state colour language.
+     signal-cyan = shipped & measured · ember = growing / human / in-progress */
+  --signal-cyan:      var(--accent-cyan);
+  --ember:            var(--accent-orange);
+  --ember-glow:       rgba(255, 138, 61, 0.16);
+
+  /* Type scale */
+  --fs-display: clamp(3.4rem, 11vw, 8.4rem);
+  --fs-h2:      clamp(1.9rem, 5vw, 3.9rem);
+  --fs-h3:      clamp(1.1rem, 2vw, 1.5rem);
+  --fs-body:    1rem;
+  --fs-body-sm: 0.9rem;
+  --fs-label:   0.7rem;
+  --fs-micro:   0.66rem;
 }
 
-/* ── 1. Reset & Base ───────────────────────────────────────── */
+/* ── 1. Fonts (self-hosted latin subsets — no FOUT, no external request) ──── */
+@font-face {
+  font-family: 'Space Grotesk'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../fonts/space-grotesk-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Space Grotesk'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url('../fonts/space-grotesk-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Space Grotesk'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../fonts/space-grotesk-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../fonts/ibm-plex-mono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url('../fonts/ibm-plex-mono-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url('../fonts/ibm-plex-mono-600.woff2') format('woff2');
+}
+
+/* ── 1b. Reset & Base ──────────────────────────────────────── */
+/* Metrics-matched fallback — minimises layout shift (CLS) during web-font swap */
+@font-face {
+  font-family: 'SG Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('sans-serif');
+  size-adjust: 105%;
+  ascent-override: 88%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {
@@ -40,7 +91,7 @@ html {
 }
 
 body {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Space Grotesk', 'SG Fallback', sans-serif;
   color: var(--text-primary);
   background:
     radial-gradient(ellipse at 15% 10%, rgba(0, 229, 255, 0.10) 0%, transparent 38%),
@@ -78,6 +129,15 @@ ul { list-style: none; }
   border-radius: 0 0 var(--radius-sm) 0;
 }
 .skip-link:focus { top: 0; }
+
+/* Keyboard focus — visible, theme-matched, never removed */
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+/* Pointer users don't get the ring; keyboard users always do */
+:focus:not(:focus-visible) { outline: none; }
 
 /* ── 3. Background Decorations ─────────────────────────────── */
 .bg-grid,
@@ -251,6 +311,8 @@ main { position: relative; z-index: 2; }
 .cert-card,
 .contact-card,
 .exp-card,
+.tl-body,
+.process-step,
 .ref-card {
   background: linear-gradient(
     158deg,
@@ -270,6 +332,8 @@ main { position: relative; z-index: 2; }
 .project-card:hover,
 .cert-card:hover,
 .contact-card:hover,
+.tl-body:hover,
+.process-step:hover,
 .exp-card:hover {
   border-color: rgba(0, 229, 255, 0.2);
   box-shadow: var(--shadow-elevated), 0 0 0 1px rgba(0, 229, 255, 0.08);
@@ -280,18 +344,20 @@ main { position: relative; z-index: 2; }
 .hero-section {
   min-height: calc(100svh - var(--nav-h));
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
   align-items: center;
-  gap: clamp(28px, 6vw, 60px);
+  gap: clamp(28px, 5vw, 64px);
   padding: clamp(28px, 4vw, 56px) clamp(16px, 4vw, 40px);
   max-width: 1360px;
   margin: 0 auto;
 }
 
-.hero-copy { position: relative; z-index: 2; max-width: 860px; }
+.hero-copy { position: relative; z-index: 2; max-width: 760px; }
+
+.hero-eyebrow { margin-bottom: 18px; }
 
 .hero-title {
-  font-size: clamp(3.8rem, 12vw, 9.6rem);
+  font-size: var(--fs-display);
   line-height: 0.90;
   letter-spacing: -0.08em;
   text-transform: uppercase;
@@ -299,11 +365,17 @@ main { position: relative; z-index: 2; }
 }
 
 .hero-description {
-  max-width: 60ch;
+  max-width: 56ch;
   margin: 22px 0 0;
   color: var(--text-secondary);
   font-size: clamp(0.98rem, 1.8vw, 1.12rem);
   line-height: 1.72;
+}
+.hero-description strong { color: var(--text-primary); font-weight: 500; }
+.hero-description .growing {
+  font-style: normal;
+  color: var(--ember);
+  border-bottom: 1px dashed rgba(255, 138, 61, 0.4);
 }
 
 .hero-actions {
@@ -313,73 +385,99 @@ main { position: relative; z-index: 2; }
   margin-top: 28px;
 }
 
-/* ── 10. Metrics Strip ─────────────────────────────────────── */
-.metrics-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 32px;
-}
-
-.metric {
+/* Hero portrait — threaded into the node-graph */
+.hero-portrait {
+  position: relative;
+  z-index: 2;
+  margin: 0;
   display: flex;
   flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+.portrait-frame {
+  position: relative;
+  width: min(320px, 78%);
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-xl);
+  padding: 6px;
+  background: linear-gradient(158deg, rgba(0, 229, 255, 0.28), rgba(255, 138, 61, 0.14));
+  box-shadow: var(--shadow-elevated), 0 0 0 1px rgba(0, 229, 255, 0.14);
+}
+.portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: calc(var(--radius-xl) - 6px);
+  filter: saturate(1.04) contrast(1.02);
+}
+.portrait-node {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--signal-cyan);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
+}
+.portrait-node--a { top: 14%;  left: -7px;  }
+.portrait-node--b { top: 62%;  right: -7px; }
+.portrait-node--c { bottom: 9%; left: 22%; background: var(--ember); box-shadow: 0 0 12px rgba(255, 138, 61, 0.7); }
+.hero-portrait figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 2px;
-  padding: 16px 18px;
-  background: linear-gradient(158deg, rgba(0, 229, 255, 0.07), rgba(0, 229, 255, 0.02));
-  border: 1px solid rgba(0, 229, 255, 0.14);
-  border-radius: var(--radius-md);
-  backdrop-filter: blur(10px);
+  text-align: center;
+}
+.portrait-loc {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--signal-cyan);
+}
+.portrait-open {
+  font-size: 0.78rem;
+  color: var(--text-dim);
 }
 
-.metric__val {
-  font-size: clamp(1.4rem, 3vw, 2rem);
+/* ── 10. Proof (woven evidence, source-labelled) ───────────── */
+.proof {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 36px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.proof__item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 18px 20px 18px 0;
+  border-left: 1px solid var(--line-soft);
+  padding-left: 20px;
+}
+.proof__item:first-child { border-left: 0; padding-left: 0; }
+.proof__val {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
   font-weight: 700;
   letter-spacing: -0.04em;
-  color: var(--accent-cyan);
+  color: var(--signal-cyan);
   line-height: 1;
 }
-.metric__sub {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  color: var(--accent-cyan);
-  opacity: 0.7;
-  text-transform: uppercase;
-  min-height: 0.9em;
-}
-.metric__label {
-  font-size: 0.72rem;
+.proof__label {
+  font-size: 0.78rem;
   color: var(--text-secondary);
   margin-top: 4px;
 }
-
-/* ── 11. Hero Facts ────────────────────────────────────────── */
-.hero-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 24px;
-}
-
-.hero-fact {
-  padding: 16px 20px;
-  background: linear-gradient(158deg, rgba(14, 22, 38, 0.88), rgba(10, 16, 28, 0.70));
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-lg);
-  backdrop-filter: blur(12px);
-}
-.hero-fact dt {
-  color: var(--text-dim);
+.proof__src {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.66rem;
-  letter-spacing: 0.18em;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin-bottom: 6px;
-}
-.hero-fact dd {
-  font-size: 0.9rem;
-  color: var(--text-primary);
+  color: var(--text-dim);
+  margin-top: 4px;
 }
 
 /* ── 12. Buttons ───────────────────────────────────────────── */
@@ -472,10 +570,77 @@ main { position: relative; z-index: 2; }
 }
 
 /* ── 14. Stack Grid (JS-generated DOM) ─────────────────────── */
+.stack-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.filter-chip {
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-secondary);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--fs-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color var(--transition), border-color var(--transition),
+              background var(--transition);
+}
+.filter-chip:hover {
+  color: var(--text-primary);
+  border-color: rgba(0, 229, 255, 0.3);
+}
+.filter-chip.is-active {
+  color: var(--bg-primary);
+  background: var(--signal-cyan);
+  border-color: var(--signal-cyan);
+  font-weight: 600;
+}
+
 .stack-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
+}
+.stack-group[hidden] { display: none; }
+/* Reserve space before JS injects content — avoids layout shift (CLS) */
+.stack-grid[aria-busy="true"]   { min-height: 320px; }
+.project-grid[aria-busy="true"] { min-height: 700px; }
+
+.stack-cat__badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: var(--ember);
+  border: 1px solid rgba(255, 138, 61, 0.35);
+  background: var(--ember-glow);
+  vertical-align: middle;
+}
+
+.stack-chip--learning {
+  border-color: rgba(255, 138, 61, 0.4);
+  background: var(--ember-glow);
+  color: var(--ember);
+  gap: 7px;
+}
+.stack-chip--learning:hover {
+  border-color: rgba(255, 138, 61, 0.65);
+  background: rgba(255, 138, 61, 0.2);
+  color: var(--ember);
+}
+.chip-tag {
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 138, 61, 0.22);
+  color: var(--ember);
 }
 
 .stack-group {
@@ -533,14 +698,18 @@ main { position: relative; z-index: 2; }
   gap: 16px;
 }
 
-.project-card__index {
+.project-card__domain {
   flex-shrink: 0;
+  align-self: flex-start;
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  color: var(--accent-cyan);
-  opacity: 0.5;
-  padding-top: 5px;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal-cyan);
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  background: rgba(0, 229, 255, 0.06);
 }
 
 .project-card__titles { flex: 1; }
@@ -600,6 +769,63 @@ main { position: relative; z-index: 2; }
 }
 
 .project-card__link { }
+
+/* Architecture / data-flow diagram (Phase 5) */
+.flow {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: rgba(0, 229, 255, 0.03);
+}
+.flow__stage {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.flow__label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.flow__nodes { display: flex; flex-direction: column; gap: 6px; height: 100%; }
+.flow__nodes--parallel { gap: 6px; }
+.flow__node {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  background: linear-gradient(158deg, rgba(14, 22, 38, 0.9), rgba(10, 16, 28, 0.75));
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  line-height: 1.25;
+}
+.flow__node--out {
+  border-color: rgba(255, 138, 61, 0.4);
+  background: var(--ember-glow);
+  color: var(--ember);
+}
+.flow__arrow {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 8px;
+  color: var(--signal-cyan);
+  opacity: 0.6;
+}
+.flow__arrow::after {
+  content: '→';
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.9rem;
+}
 
 /* ── 16. About Grid ────────────────────────────────────────── */
 .about-grid {
@@ -673,48 +899,90 @@ main { position: relative; z-index: 2; }
 }
 .timeline-note { color: var(--accent-cyan); opacity: 0.75; font-size: 0.82rem; }
 
-/* ── 17. Experience ─────────────────────────────────────────── */
-.experience-list { display: grid; gap: 18px; }
+/* ── 17. Experience & Leadership — vertical timeline ───────── */
+.timeline-vert { display: grid; gap: 22px; }
 
-.exp-card {
+.tl-entry {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  gap: 24px;
-  padding: clamp(20px, 2.8vw, 30px);
-  align-items: start;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
 }
 
-.exp-card__period {
+.tl-rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.tl-rail::before {
+  content: '';
+  position: absolute;
+  top: 10px; bottom: -22px;
+  width: 1px;
+  background: linear-gradient(var(--line), transparent);
+}
+.tl-entry:last-child .tl-rail::before { display: none; }
+.tl-dot {
+  position: relative;
+  z-index: 1;
+  width: 14px; height: 14px;
+  margin-top: 4px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-primary);
+}
+.tl-dot--role { background: var(--signal-cyan); box-shadow: 0 0 12px rgba(0, 229, 255, 0.6); }
+.tl-dot--lead { background: var(--ember);       box-shadow: 0 0 12px rgba(255, 138, 61, 0.6); }
+
+.tl-body { padding: clamp(20px, 2.8vw, 28px); }
+
+.tl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.tl-period {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.70rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--text-dim);
-  padding-top: 4px;
 }
+.tl-kind {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid;
+}
+.tl-kind--role { color: var(--signal-cyan); border-color: rgba(0, 229, 255, 0.3); background: rgba(0, 229, 255, 0.06); }
+.tl-kind--lead { color: var(--ember);       border-color: rgba(255, 138, 61, 0.35); background: var(--ember-glow); }
 
-.exp-card__body h3 {
-  font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+.tl-body h3 {
+  font-size: var(--fs-h3);
   letter-spacing: -0.02em;
   margin-bottom: 6px;
 }
-.exp-card__org {
+.tl-org {
   font-size: 0.88rem;
   color: var(--accent-cyan);
   opacity: 0.75;
   margin-bottom: 14px;
 }
-.exp-card__bullets {
+.tl-bullets {
   display: flex;
   flex-direction: column;
   gap: 8px;
   list-style: disc;
   padding-left: 18px;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: var(--fs-body-sm);
   line-height: 1.62;
 }
-.exp-card__bullets li::marker { color: var(--accent-cyan); opacity: 0.6; }
+.tl-bullets li::marker { color: var(--accent-cyan); opacity: 0.6; }
 .exp-card__tag {
   display: inline-block;
   margin-top: 16px;
@@ -727,6 +995,70 @@ main { position: relative; z-index: 2; }
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-cyan);
+}
+
+/* ── 17b. Process / How I Work ─────────────────────────────── */
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  list-style: none;
+  counter-reset: none;
+}
+.process-step {
+  padding: clamp(20px, 2.6vw, 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.process-step__num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--signal-cyan);
+  opacity: 0.85;
+}
+.process-step h3 {
+  font-size: var(--fs-h3);
+  letter-spacing: -0.02em;
+}
+.process-step p {
+  color: var(--text-secondary);
+  font-size: var(--fs-body-sm);
+  line-height: 1.62;
+  flex: 1;
+}
+.process-step__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.process-step__tags .stack-chip { font-size: 0.62rem; padding: 5px 9px; cursor: default; }
+
+.process-note {
+  margin-top: 22px;
+  padding: 18px 22px;
+  border: 1px dashed rgba(255, 138, 61, 0.35);
+  border-radius: var(--radius-lg);
+  background: var(--ember-glow);
+  color: var(--text-secondary);
+  font-size: var(--fs-body-sm);
+  line-height: 1.6;
+}
+.process-note strong { color: var(--ember); font-weight: 600; }
+.process-note__tag {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ember);
+  border: 1px solid rgba(255, 138, 61, 0.4);
+  background: rgba(255, 138, 61, 0.1);
 }
 
 /* ── 18. Certifications ─────────────────────────────────────── */
@@ -776,6 +1108,14 @@ main { position: relative; z-index: 2; }
   font-size: 0.9rem;
   line-height: 1.68;
   flex: 1;
+}
+
+.cert-card__note {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  flex: 0 0 auto !important;
 }
 
 .cert-card__actions {
@@ -998,10 +1338,19 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
   .project-grid > .project-card:last-child:nth-child(odd) {
     grid-column: auto;
   }
-  .exp-card {
-    grid-template-columns: 130px minmax(0, 1fr);
-    gap: 16px;
+  .process-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Hero collapses to a single column before the portrait gets cramped */
+@media (max-width: 900px) {
+  .hero-section {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .hero-portrait { order: -1; align-items: flex-start; }
+  .portrait-frame { width: min(240px, 60%); }
 }
 
 @media (max-width: 860px) {
@@ -1009,7 +1358,9 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
   .cert-grid { grid-template-columns: 1fr; }
   .contact-grid { grid-template-columns: 1fr; }
   .references-grid { grid-template-columns: 1fr; }
-  .metrics-strip { grid-template-columns: repeat(2, 1fr); }
+  .proof { grid-template-columns: repeat(2, 1fr); }
+  .proof__item:nth-child(3) { border-left: 0; padding-left: 0; }
+  .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ── 25. Responsive — Mobile ────────────────────────────────── */
@@ -1040,8 +1391,7 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
   .nav-link { text-align: center; border-radius: var(--radius-md); }
 
   .hero-section { padding-top: 28px; padding-bottom: 48px; }
-  .metrics-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .hero-facts { grid-template-columns: 1fr; }
+  .proof { grid-template-columns: repeat(2, 1fr); }
 
   .stack-grid { grid-template-columns: 1fr; }
   .project-grid { grid-template-columns: 1fr; }
@@ -1049,12 +1399,13 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
   .cert-grid { grid-template-columns: 1fr; }
   .contact-grid { grid-template-columns: 1fr; }
   .references-grid { grid-template-columns: 1fr; }
+  .process-grid { grid-template-columns: 1fr; }
 
-  .exp-card {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  .exp-card__period { padding-top: 0; }
+  /* Architecture diagram stacks vertically with downward arrows */
+  .flow { flex-direction: column; align-items: stretch; }
+  .flow__arrow { align-self: center; transform: rotate(90deg); width: 8px; }
+
+  .tl-entry { gap: 14px; grid-template-columns: 22px minmax(0, 1fr); }
 
   .footer-links { gap: 4px 14px; }
 }

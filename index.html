@@ -7,12 +7,12 @@
   <meta name="author" content="Malik Anees Ahmed" />
   <meta name="description"
     content="Malik Anees Ahmed — AI Engineer specialising in Edge AI, real-time computer
-    vision, and on-device model optimisation. 30 FPS on-device inference, sub-20ms vector
+    vision, and on-device model optimisation. 30 FPS on-device inference, 5–20 ms vector
     search. Based in Islamabad, Pakistan." />
 
   <meta property="og:title"   content="Malik Anees Ahmed — AI Engineer · Edge AI & Computer Vision" />
   <meta property="og:description"
-    content="30 FPS on-device face-mesh inference. 5–20ms Qdrant vector search.
+    content="30 FPS on-device face-mesh inference. 5–20 ms Qdrant vector search.
     FastAPI · TFLite · MediaPipe · Android · Computer Vision." />
   <meta property="og:type"  content="website" />
   <meta property="og:image" content="images/og-preview.jpg" />
@@ -24,19 +24,13 @@
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23080d17'/%3E%3Cpolygon points='50,15 85,35 85,65 50,85 15,65 15,35' fill='none' stroke='%2300e5ff' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%2300e5ff'/%3E%3C/svg%3E" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    rel="preload" as="style"
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap"
-    onload="this.onload=null;this.rel='stylesheet'"
-  />
-  <noscript>
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
-  </noscript>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+
+  <!-- Self-hosted fonts: preload the above-the-fold weights to avoid FOUT/CLS -->
+  <link rel="preload" href="fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/space-grotesk-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
 
   <link rel="stylesheet" href="css/base.css" />
 </head>
@@ -46,16 +40,16 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <div class="bg-grid" aria-hidden="true"></div>
-  
+
   <canvas id="canvas" aria-hidden="true" style="pointer-events: none; z-index: 0;"></canvas>
-  
+
   <div class="cursor-halo" id="cursor-halo" aria-hidden="true"></div>
 
   <header class="site-header" role="banner">
     <nav class="site-nav" aria-label="Primary navigation">
 
-      <a class="brand" href="#home" aria-label="Malik Anees — return to top">
-        Malik <span>Anees</span>
+      <a class="brand" href="#home" aria-label="Malik Anees Ahmed — return to top">
+        Malik <span>Anees</span> Ahmed
       </a>
 
       <button
@@ -70,9 +64,10 @@
         <a href="#home"           class="nav-link is-active">Home</a>
         <a href="#about"          class="nav-link">About</a>
         <a href="#experience"     class="nav-link">Experience</a>
+        <a href="#process"        class="nav-link">Process</a>
         <a href="#stack"          class="nav-link">Stack</a>
         <a href="#projects"       class="nav-link">Projects</a>
-        <a href="#certifications" class="nav-link">Certifications</a>
+        <a href="#certifications" class="nav-link">Certs</a>
         <a href="#contact"        class="nav-link">Contact</a>
       </div>
 
@@ -84,18 +79,18 @@
     <section id="home" class="hero-section" aria-labelledby="hero-name">
       <div class="hero-copy">
 
-        <p class="eyebrow" data-split="words">
-          AI Engineer · Edge AI Specialist · Computer Vision Expert
+        <p class="eyebrow hero-eyebrow" data-split="words">
+          AI Engineer · Edge AI &amp; Computer Vision Specialist
         </p>
 
-        <h1 class="hero-title" id="hero-name" data-split="chars">Malik Anees</h1>
+        <h1 class="hero-title" id="hero-name" data-split="chars">Malik Anees Ahmed</h1>
 
         <p class="hero-description reveal">
           I build low-latency AI systems that run where the internet doesn't —
-          30&nbsp;FPS on-device face-mesh inference, sub-20&nbsp;ms vector search,
-          and FastAPI backends hardened for production. Currently leading
+          30&nbsp;FPS on-device computer vision, 5–20&nbsp;ms vector search, and
+          FastAPI backends hardened for production. Currently leading
           <strong>Aegis Drive</strong>, my Final Year Project at NUML Islamabad,
-          while shipping independent AI microservices for real-world edge deployment.
+          and <em class="growing">extending into RAG pipelines and workflow automation</em>.
         </p>
 
         <div class="hero-actions reveal">
@@ -103,7 +98,7 @@
             class="button button-primary button-resume"
             href="Malik_Anees_Resume.pdf"
             download
-            aria-label="Download Malik Anees resume as PDF"
+            aria-label="Download Malik Anees Ahmed resume as PDF"
           >⬇ Download Resume</a>
           <a
             class="button button-primary"
@@ -123,50 +118,53 @@
           >LinkedIn</a>
         </div>
 
-        <div class="metrics-strip reveal"
-             aria-label="Verified performance metrics from live projects">
-          <div class="metric">
-            <span class="metric__val">30</span>
-            <span class="metric__sub">FPS</span>
-            <span class="metric__label">On-device inference</span>
-          </div>
-          <div class="metric">
-            <span class="metric__val">5–20</span>
-            <span class="metric__sub">ms</span>
-            <span class="metric__label">Vector search p99</span>
-          </div>
-          <div class="metric">
-            <span class="metric__val">−40%</span>
-            <span class="metric__sub">&nbsp;</span>
-            <span class="metric__label">False-positive alerts</span>
-          </div>
-          <div class="metric">
-            <span class="metric__val">100%</span>
-            <span class="metric__sub">&nbsp;</span>
-            <span class="metric__label">Post-drive retention</span>
-          </div>
+        <ul class="proof reveal" aria-label="Verified performance metrics from production projects">
+          <li class="proof__item">
+            <span class="proof__val">30 FPS</span>
+            <span class="proof__label">On-device inference</span>
+            <span class="proof__src">Aegis Drive</span>
+          </li>
+          <li class="proof__item">
+            <span class="proof__val">5–20 ms</span>
+            <span class="proof__label">Vector search p99</span>
+            <span class="proof__src">Event ReID Engine</span>
+          </li>
+          <li class="proof__item">
+            <span class="proof__val">−40%</span>
+            <span class="proof__label">False-positive alerts</span>
+            <span class="proof__src">Aegis Drive</span>
+          </li>
+          <li class="proof__item">
+            <span class="proof__val">100%</span>
+            <span class="proof__label">Post-drive data retention</span>
+            <span class="proof__src">Aegis Drive</span>
+          </li>
+        </ul>
+
+      </div>
+
+      <figure class="hero-portrait reveal">
+        <div class="portrait-frame">
+          <picture>
+            <source srcset="images/profile.webp" type="image/webp" />
+            <img
+              src="images/profile.jpg"
+              alt="Portrait of Malik Anees Ahmed, AI Engineer based in Islamabad"
+              width="720" height="960"
+              loading="eager" fetchpriority="high"
+              decoding="async"
+            />
+          </picture>
+          <span class="portrait-node portrait-node--a" aria-hidden="true"></span>
+          <span class="portrait-node portrait-node--b" aria-hidden="true"></span>
+          <span class="portrait-node portrait-node--c" aria-hidden="true"></span>
         </div>
-
-        <dl class="hero-facts reveal">
-          <div class="hero-fact">
-            <dt>Location</dt>
-            <dd>Gulberg Green, Islamabad, PK</dd>
-          </div>
-          <div class="hero-fact">
-            <dt>Contact</dt>
-            <dd>+92-318-5142566</dd>
-          </div>
-          <div class="hero-fact">
-            <dt>Focus</dt>
-            <dd>Offline AI · CV · Edge Inference</dd>
-          </div>
-          <div class="hero-fact">
-            <dt>Core Stack</dt>
-            <dd>FastAPI · Qdrant · TFLite · Android</dd>
-          </div>
-        </dl>
-
-      </div></section>
+        <figcaption>
+          <span class="portrait-loc">Islamabad, PK</span>
+          <span class="portrait-open">Open to AI / Computer Vision roles</span>
+        </figcaption>
+      </figure>
+    </section>
 
     <section id="about" class="section" aria-labelledby="about-heading">
       <div class="section-heading">
@@ -183,14 +181,15 @@
           <p>
             AI Engineer specialising in end-to-end ML systems, real-time computer
             vision, and on-device model optimisation with TensorFlow Lite. Delivered
-            30&nbsp;FPS face-mesh inference on Android, sub-20&nbsp;ms Qdrant HNSW
+            30&nbsp;FPS face-mesh inference on Android, 5–20&nbsp;ms Qdrant HNSW
             vector search in production, and a 40% reduction in false-positive
             drowsiness alerts through dynamic EAR thresholding.
           </p>
           <p>
-            Experienced in FastAPI (ASGI) backend development, vector database
+            Experienced in FastAPI (ASGI) backend development, vector-database
             management (Qdrant), and offline-first mobile AI pipelines deployed on
-            resource-constrained edge devices. Elected Class Representative,
+            resource-constrained edge devices — now extending into RAG pipelines
+            and workflow automation. Elected Class Representative,
             BS AI batch — NUML Islamabad.
           </p>
         </article>
@@ -221,10 +220,10 @@
           <ul class="competency-list">
             <li>End-to-end ML pipeline design — data ingestion through TFLite / ONNX model deployment on-device</li>
             <li>Real-time computer vision on Android using CameraX + MediaPipe at 30 FPS with a 478-point 3D face mesh</li>
-            <li>Offline vector search microservices with FastAPI + Qdrant HNSW at &lt;20ms p99 latency</li>
+            <li>Offline vector-search microservices with FastAPI + Qdrant HNSW at 5–20 ms p99 latency</li>
             <li>Person Re-Identification using dual-vector Reciprocal Rank Fusion — 512-D ArcFace + 768-D DINOv2 ViT with 2.5× facial weighting</li>
-            <li>Edge AI driver safety systems — Temporal BiLSTM TFLite, dynamic multi-tiered EAR/MAR drowsiness detection</li>
-            <li>RAG pipeline design and production deployment; YOLO11 object detection; Scikit-learn classical ML</li>
+            <li>Edge AI driver-safety systems — Temporal BiLSTM TFLite, dynamic multi-tiered EAR / MAR drowsiness detection</li>
+            <li>RAG pipeline design; YOLO11 object detection; Scikit-learn classical ML</li>
             <li>Offline-first navigation with MapLibre GL JS + OSRM + MBTiles tile serving, zero cloud dependency</li>
             <li>Production-grade FastAPI (ASGI) backends with atomic Firebase Firestore telemetry — 100% data retention</li>
             <li>MVVM / Clean Architecture on Android (Kotlin JDK 17), Material Design 3, DND-bypass alarm systems</li>
@@ -237,38 +236,144 @@
 
     <section id="experience" class="section" aria-labelledby="exp-heading">
       <div class="section-heading">
-        <p class="eyebrow" data-split="words">Experience</p>
+        <p class="eyebrow" data-split="words">Experience &amp; Leadership</p>
         <h2 id="exp-heading" data-split="words">
-          A proven track record of engineering scalable, real-world AI solutions.
+          Building software in teams — and being trusted to represent them.
         </h2>
       </div>
 
-      <div class="experience-list">
-        <article class="exp-card reveal">
-          <div class="exp-card__period">Mar 2022 – Sep 2022</div>
-          <div class="exp-card__body">
+      <div class="timeline-vert">
+
+        <article class="tl-entry reveal">
+          <div class="tl-rail" aria-hidden="true">
+            <span class="tl-dot tl-dot--lead"></span>
+          </div>
+          <div class="tl-body">
+            <div class="tl-meta">
+              <span class="tl-period">2023 – Present</span>
+              <span class="tl-kind tl-kind--lead">Leadership</span>
+            </div>
+            <h3>Class Representative — BS Artificial Intelligence</h3>
+            <p class="tl-org">National University of Modern Languages (NUML), Islamabad</p>
+            <ul class="tl-bullets">
+              <li>Elected by the BS AI cohort to represent peers and act as the liaison between students and faculty.</li>
+              <li>Coordinate academic matters, scheduling, and feedback across the batch throughout the degree.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="tl-entry reveal">
+          <div class="tl-rail" aria-hidden="true">
+            <span class="tl-dot tl-dot--role"></span>
+          </div>
+          <div class="tl-body">
+            <div class="tl-meta">
+              <span class="tl-period">Mar 2022 – Sep 2022</span>
+              <span class="tl-kind tl-kind--role">Role</span>
+            </div>
             <h3>Front-End Web Developer</h3>
-            <p class="exp-card__org">
-              NAVTTC Certification Program — Dynamic Web Applications &amp; Interfaces
-            </p>
-            <ul class="exp-card__bullets">
+            <p class="tl-org">NAVTTC Certification Program — Dynamic Web Applications &amp; Interfaces</p>
+            <ul class="tl-bullets">
               <li>Developed and deployed mobile-responsive web applications using HTML5, CSS, and Firebase Hosting.</li>
-              <li>Completed the certification programme with an A+ grade — highest achievable grade in the cohort.</li>
+              <li>Completed the certification programme with an A+ grade — the highest achievable in the cohort.</li>
               <li>Built production-ready frontend interfaces focused on mobile-first layout, performance, and accessibility.</li>
             </ul>
             <span class="exp-card__tag">NAVTTC Certified — Grade A+</span>
           </div>
         </article>
+
       </div>
+    </section>
+
+    <section id="process" class="section" aria-labelledby="process-heading">
+      <div class="section-heading">
+        <p class="eyebrow" data-split="words">How I Work</p>
+        <h2 id="process-heading" data-split="words">
+          From raw signal to a model running on the device.
+        </h2>
+      </div>
+
+      <ol class="process-grid">
+
+        <li class="process-step reveal">
+          <span class="process-step__num" aria-hidden="true">01</span>
+          <h3>Data &amp; Signal</h3>
+          <p>
+            Capture and clean real-world CV data at the source — CameraX frame streams,
+            MediaPipe 478-point landmarking, and embedding generation with ArcFace and DINOv2.
+          </p>
+          <div class="process-step__tags">
+            <span class="stack-chip">CameraX</span>
+            <span class="stack-chip">MediaPipe</span>
+            <span class="stack-chip">OpenCV</span>
+          </div>
+        </li>
+
+        <li class="process-step reveal">
+          <span class="process-step__num" aria-hidden="true">02</span>
+          <h3>Model &amp; Optimise</h3>
+          <p>
+            Train and fine-tune in PyTorch, then quantise and convert to TFLite / ONNX for
+            the target device — trading accuracy against latency until it fits the hardware budget.
+          </p>
+          <div class="process-step__tags">
+            <span class="stack-chip">PyTorch</span>
+            <span class="stack-chip">TFLite</span>
+            <span class="stack-chip">ONNX</span>
+          </div>
+        </li>
+
+        <li class="process-step reveal">
+          <span class="process-step__num" aria-hidden="true">03</span>
+          <h3>Deploy to the Edge</h3>
+          <p>
+            Ship offline-first: TFLite on Android, FastAPI + Qdrant microservices, and
+            MapLibre / OSRM navigation — engineered to run with zero cloud dependency.
+          </p>
+          <div class="process-step__tags">
+            <span class="stack-chip">FastAPI</span>
+            <span class="stack-chip">Qdrant</span>
+            <span class="stack-chip">Android</span>
+          </div>
+        </li>
+
+        <li class="process-step reveal">
+          <span class="process-step__num" aria-hidden="true">04</span>
+          <h3>Monitor &amp; Harden</h3>
+          <p>
+            Close the loop with atomic Firestore telemetry (100% retention), dynamic
+            thresholding to cut false positives, and race-condition &amp; consistency checks in production.
+          </p>
+          <div class="process-step__tags">
+            <span class="stack-chip">Firestore</span>
+            <span class="stack-chip">Telemetry</span>
+            <span class="stack-chip">EAR tuning</span>
+          </div>
+        </li>
+
+      </ol>
+
+      <p class="process-note reveal">
+        <span class="process-note__tag">Currently learning</span>
+        Extending this workflow into <strong>n8n workflow automation</strong> and
+        agentic RAG — automating the glue between data, models, and delivery.
+      </p>
     </section>
 
     <section id="stack" class="section" aria-labelledby="stack-heading">
       <div class="section-heading">
         <p class="eyebrow" data-split="words">Technical Matrix</p>
         <h2 id="stack-heading" data-split="words">
-          A comprehensive overview of my technical capabilities and architecture tools.
+          The tools I reach for — filter by discipline.
         </h2>
       </div>
+
+      <div
+        class="stack-filter"
+        id="stack-filter"
+        role="group"
+        aria-label="Filter skills by category"
+      ></div>
 
       <div
         class="stack-grid"
@@ -283,7 +388,7 @@
           JavaScript is required to display the technical skills matrix.
           Core skills include: Python (Expert), FastAPI, TensorFlow Lite, MediaPipe,
           Qdrant, Android (CameraX), MapLibre GL JS, OSRM, Firebase, YOLO11, DINOv2,
-          ArcFace, BiLSTM, ONNX, OpenCV, RAG Pipelines, and GSAP.
+          ArcFace, BiLSTM, ONNX, OpenCV, RAG Pipelines, n8n (learning), and GSAP.
         </p>
       </noscript>
     </section>
@@ -292,7 +397,7 @@
       <div class="section-heading">
         <p class="eyebrow" data-split="words">Core Projects</p>
         <h2 id="projects-heading" data-split="words">
-          Highlighted engineering projects, featuring complete source code and documentation.
+          Three systems, three architectures — each shipped end to end.
         </h2>
       </div>
 
@@ -317,7 +422,7 @@
       <div class="section-heading">
         <p class="eyebrow" data-split="words">Certifications</p>
         <h2 id="cert-heading" data-split="words">
-          Verified credentials and continuous learning achievements.
+          Verified credentials and continuous learning.
         </h2>
       </div>
 
@@ -330,7 +435,7 @@
               alt="NAVTTC Front-End Web Developer Certification, Grade A+, issued January 2023"
               loading="lazy"
               width="480"
-              height="340"
+              height="334"
             />
           </div>
           <p class="cert-card__eyebrow">NAVTTC · Jan 2023</p>
@@ -345,9 +450,12 @@
           <p class="cert-card__eyebrow">DeepLearning.AI · Jul 2025</p>
           <h3>AI For Everyone</h3>
           <p>
-            Completed Andrew Ng's "AI For Everyone" course on Coursera — foundational
+            Completed Andrew Ng's "AI For Everyone" on Coursera — foundational
             coverage of AI strategy, terminology, and practical deployment across
             technical and non-technical audiences.
+          </p>
+          <p class="cert-card__note">
+            Issued to “Malik Ahmed” (as printed) · verify code 2V1H0DEVQN43
           </p>
           <div class="cert-card__actions">
             <button
@@ -423,7 +531,9 @@
           </div>
         </div>
 
-      </div><div class="references-block reveal">
+      </div>
+
+      <div class="references-block reveal">
         <h3>Academic References</h3>
         <div class="references-grid">
           <div class="ref-card">
@@ -447,8 +557,8 @@
         <a class="button button-secondary"
            href="https://github.com/MalikAnees530"
            target="_blank" rel="noopener noreferrer">Browse My Code ↗</a>
-        <a class="button button-secondary"
-           href="Malik_Anees_Resume.pdf" download>Download Resume</a>
+        <a class="button button-secondary button-resume"
+           href="Malik_Anees_Resume.pdf" download>⬇ Download Resume</a>
       </div>
 
     </section>
@@ -458,7 +568,7 @@
   <footer class="site-footer" role="contentinfo">
     <div class="footer-inner">
       <p class="footer-name">Malik Anees Ahmed</p>
-      <p class="footer-role">AI Engineer · Edge AI Specialist · Computer Vision Expert</p>
+      <p class="footer-role">AI Engineer · Edge AI &amp; Computer Vision Specialist</p>
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="mailto:malikaneesahmed530@gmail.com">Email</a>
         <a href="https://github.com/MalikAnees530"
