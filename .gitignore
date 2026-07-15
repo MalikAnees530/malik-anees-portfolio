@@ -1,0 +1,12 @@
+# Dev/test tooling — used only for screenshots & Lighthouse audits, not part of the site
+node_modules/
+package.json
+package-lock.json
+
+# Temporary verification/measurement scripts
+_*.mjs
+_*.js
+
+# OS cruft
+.DS_Store
+Thumbs.db
