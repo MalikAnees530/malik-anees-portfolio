@@ -554,11 +554,11 @@ function initAnimations() {
     gsap.from(el.querySelectorAll('.word-inner'), {
       yPercent: 105,
       opacity:   0,
-      duration:  0.75,
-      stagger:   0.07,
+      duration:  0.55,
+      stagger:   0.035,
       ease:      'power3.out',
       delay:     inHero ? 0.05 : 0,
-      scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 88%', once: true },
+      scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 92%', once: true },
     });
   });
 
