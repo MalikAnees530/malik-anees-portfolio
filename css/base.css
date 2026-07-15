@@ -372,10 +372,41 @@ main { position: relative; z-index: 2; }
   line-height: 1.72;
 }
 .hero-description strong { color: var(--text-primary); font-weight: 500; }
+.hero-description .on-device {
+  font-style: normal;
+  color: var(--signal-cyan);
+  font-weight: 500;
+}
 .hero-description .growing {
   font-style: normal;
   color: var(--ember);
   border-bottom: 1px dashed rgba(255, 138, 61, 0.4);
+}
+
+.hero-signature {
+  margin-top: 18px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--fs-label);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* Phase 3 — readability scrim: darkens behind the copy so text keeps contrast
+   while the node-graph stays visible toward the right/edges. */
+.hero-copy::before {
+  content: '';
+  position: absolute;
+  inset: -48px -80px -32px -64px;
+  z-index: -1;
+  background: radial-gradient(
+    120% 130% at 12% 42%,
+    rgba(8, 13, 23, 0.86) 0%,
+    rgba(8, 13, 23, 0.66) 42%,
+    rgba(8, 13, 23, 0.28) 66%,
+    transparent 82%
+  );
+  pointer-events: none;
 }
 
 .hero-actions {

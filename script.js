@@ -476,9 +476,9 @@ function initCanvas() {
     }
     ptGeo.attributes.position.needsUpdate = true;
 
-    // Edges draw in as nodes settle.
-    lineMat.opacity = 0.18 * e * (1 - scrollFactor * 0.7);
-    ptMat.opacity   = 0.9 * (1 - scrollFactor * 0.6);
+    // Edges draw in as nodes settle. Kept restrained so text stays legible.
+    lineMat.opacity = 0.15 * e * (1 - scrollFactor * 0.7);
+    ptMat.opacity   = 0.75 * (1 - scrollFactor * 0.6);
 
     if (++frame % 5 === 0) buildLines();
 
