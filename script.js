@@ -303,119 +303,168 @@ function buildProjectGrid() {
   grid.setAttribute('aria-busy', 'false');
 }
 
-/* ── 3. Three.js Signature Hero — "embedding space assembling itself" ─────── */
+/* ── 3. Three.js Signature Hero — interactive 3D face-mesh point cloud ───── */
 
 function initCanvas() {
   const canvas = document.getElementById('canvas');
   if (!canvas || typeof THREE === 'undefined') return;
 
+  const isMobile = window.innerWidth < 700;
+  const coarse   = window.matchMedia('(pointer: coarse)').matches;
+
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // cap for 4K/mobile
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2)); // cap
   renderer.setSize(window.innerWidth, window.innerHeight);
 
-  const scene  = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-  camera.position.z = 30;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x080d17, 0.018); // depth-of-field feel
 
-  // Fewer nodes on mobile to hold 60 FPS. Line-building is O(n²), so the
-  // desktop count is tuned for a strong perf/visual balance.
-  const COUNT = window.innerWidth < 600 ? 55 : 90;
+  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera.position.z = 34;
 
-  // Loose cluster centres => an embedding manifold, not a uniform box.
-  const CLUSTERS = [
-    { x: -28, y:  9, z:  0 },
-    { x:  -2, y: -9, z: -6 },
-    { x:  26, y:  6, z: -3 },
-    { x:  11, y: 17, z: -9 },
-  ];
+  // Compose with the portrait: nudge the head right-of-centre on desktop.
+  const group = new THREE.Group();
+  group.position.x = window.innerWidth > 900 ? 9 : 0;
+  group.position.y = window.innerWidth > 900 ? 1 : 0;
+  scene.add(group);
 
-  const positions = new Float32Array(COUNT * 3); // live
-  const target    = new Float32Array(COUNT * 3); // converged home
-  const start     = new Float32Array(COUNT * 3); // scattered origin
+  // ── Soft round glowing point sprite ──
+  function makeSprite() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0.0, 'rgba(255,255,255,1)');
+    grd.addColorStop(0.3, 'rgba(255,255,255,0.55)');
+    grd.addColorStop(1.0, 'rgba(255,255,255,0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+  const sprite = makeSprite();
+
+  // ── Head-shaped point cloud (Fibonacci sphere → ellipsoid + nose bump) ──
+  const COUNT = isMobile ? 520 : 1400;
+  const RX = 8, RY = 10, RZ = 8.5;
+  const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+  const CYAN   = [0.05, 0.86, 1.0];
+  const VIOLET = [0.55, 0.48, 1.0];
+
+  const positions = new Float32Array(COUNT * 3);
   const colors    = new Float32Array(COUNT * 3);
-  const phase     = new Float32Array(COUNT);     // ambient drift phase
-
-  const CYAN  = [0.05, 0.86, 1.0];
-  const EMBER = [1.0, 0.54, 0.24];
 
   for (let i = 0; i < COUNT; i++) {
-    const c = CLUSTERS[i % CLUSTERS.length];
-    target[i * 3]     = c.x + (Math.random() - 0.5) * 20;
-    target[i * 3 + 1] = c.y + (Math.random() - 0.5) * 16;
-    target[i * 3 + 2] = c.z + (Math.random() - 0.5) * 10;
+    const yN = 1 - (i / (COUNT - 1)) * 2;      // 1 → -1
+    const r  = Math.sqrt(Math.max(0, 1 - yN * yN));
+    const th = i * GOLDEN;
+    let x = Math.cos(th) * r, y = yN, z = Math.sin(th) * r;
 
-    // Scattered wide so they visibly converge inward on load.
-    start[i * 3]     = (Math.random() - 0.5) * 180;
-    start[i * 3 + 1] = (Math.random() - 0.5) * 130;
-    start[i * 3 + 2] = (Math.random() - 0.5) * 60;
+    let X = x * RX, Y = y * RY, Z = z * RZ;
+    // subtle nose/brow bump on the front hemisphere → reads as a face
+    if (Z > 0) {
+      const bump = Math.exp(-((X * X) / 10 + ((Y + 1.5) * (Y + 1.5)) / 14)) * 3.2;
+      Z += bump;
+    }
+    positions[i * 3] = X; positions[i * 3 + 1] = Y; positions[i * 3 + 2] = Z;
 
-    positions[i * 3]     = start[i * 3];
-    positions[i * 3 + 1] = start[i * 3 + 1];
-    positions[i * 3 + 2] = start[i * 3 + 2];
-
-    // Species: ~1 in 8 ember ("growing"), rest cyan ("proven").
-    const col = (i % 8 === 0) ? EMBER : CYAN;
+    const col = (i % 8 === 0) ? VIOLET : CYAN; // ~12% violet accents
     colors[i * 3] = col[0]; colors[i * 3 + 1] = col[1]; colors[i * 3 + 2] = col[2];
-
-    phase[i] = Math.random() * Math.PI * 2;
   }
 
   const ptGeo = new THREE.BufferGeometry();
   ptGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   ptGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  if (ptGeo.attributes.position.setUsage) ptGeo.attributes.position.setUsage(THREE.DynamicDrawUsage);
 
-  const ptMat = new THREE.PointsMaterial({ size: 0.42, vertexColors: true, transparent: true, opacity: 0.9 });
-  const ptMesh = new THREE.Points(ptGeo, ptMat);
-  scene.add(ptMesh);
+  const ptMat = new THREE.PointsMaterial({
+    size: isMobile ? 0.85 : 1.15,
+    map: sprite,
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    sizeAttenuation: true,
+    fog: true,
+    opacity: 0,               // fades in during intro
+  });
+  const points = new THREE.Points(ptGeo, ptMat);
+  group.add(points);
 
-  // Pre-allocate line buffer to avoid GC stutter.
-  const MAX_PAIRS    = Math.floor(COUNT * (COUNT - 1) / 2);
-  const linePosArray = new Float32Array(MAX_PAIRS * 6);
-  const linePosAttr  = new THREE.BufferAttribute(linePosArray, 3);
-  if (linePosAttr.setUsage) linePosAttr.setUsage(THREE.DynamicDrawUsage);
-
-  const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute('position', linePosAttr);
-
-  const lineMat = new THREE.LineBasicMaterial({ color: 0x00c8e0, transparent: true, opacity: 0.0 });
-  const lineSegments = new THREE.LineSegments(lineGeo, lineMat);
-  scene.add(lineSegments);
-
-  const LINK_DIST = 15;
-
-  function buildLines() {
-    const pos = ptGeo.attributes.position.array;
-    let idx = 0;
-    for (let a = 0; a < COUNT; a++) {
-      const ax = pos[a * 3], ay = pos[a * 3 + 1], az = pos[a * 3 + 2];
-      for (let b = a + 1; b < COUNT; b++) {
-        const dx = ax - pos[b * 3];
-        const dy = ay - pos[b * 3 + 1];
-        const dz = az - pos[b * 3 + 2];
-        if (dx * dx + dy * dy + dz * dz < LINK_DIST * LINK_DIST) {
-          linePosArray[idx++] = ax;
-          linePosArray[idx++] = ay;
-          linePosArray[idx++] = az;
-          linePosArray[idx++] = pos[b * 3];
-          linePosArray[idx++] = pos[b * 3 + 1];
-          linePosArray[idx++] = pos[b * 3 + 2];
-        }
-      }
+  // ── Static mesh edges: connect each point to its 2 nearest neighbours.
+  //    Computed ONCE (rigid body rotates as a group → no per-frame rebuild). ──
+  const seen = new Set();
+  const linePos = [];
+  const NEIGHBOURS = 2;
+  for (let a = 0; a < COUNT; a++) {
+    const ax = positions[a * 3], ay = positions[a * 3 + 1], az = positions[a * 3 + 2];
+    const best = [];
+    for (let b = 0; b < COUNT; b++) {
+      if (b === a) continue;
+      const dx = ax - positions[b * 3], dy = ay - positions[b * 3 + 1], dz = az - positions[b * 3 + 2];
+      const d = dx * dx + dy * dy + dz * dz;
+      if (best.length < NEIGHBOURS) { best.push([d, b]); best.sort((m, n) => m[0] - n[0]); }
+      else if (d < best[NEIGHBOURS - 1][0]) { best[NEIGHBOURS - 1] = [d, b]; best.sort((m, n) => m[0] - n[0]); }
     }
-    lineGeo.setDrawRange(0, idx / 3);
-    linePosAttr.needsUpdate = true;
+    for (const [, b] of best) {
+      const key = a < b ? a + '_' + b : b + '_' + a;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      linePos.push(ax, ay, az, positions[b * 3], positions[b * 3 + 1], positions[b * 3 + 2]);
+    }
+  }
+  const lineGeo = new THREE.BufferGeometry();
+  lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(linePos), 3));
+  const lineMat = new THREE.LineBasicMaterial({
+    color: 0x35b8e0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, fog: true,
+  });
+  group.add(new THREE.LineSegments(lineGeo, lineMat));
+
+  // ── Faint ambient scatter for depth (desktop only) ──
+  if (!isMobile) {
+    const AN = 70;
+    const ap = new Float32Array(AN * 3);
+    for (let i = 0; i < AN; i++) {
+      ap[i * 3] = (Math.random() - 0.5) * 120;
+      ap[i * 3 + 1] = (Math.random() - 0.5) * 80;
+      ap[i * 3 + 2] = (Math.random() - 0.5) * 40 - 20;
+    }
+    const ag = new THREE.BufferGeometry();
+    ag.setAttribute('position', new THREE.BufferAttribute(ap, 3));
+    const am = new THREE.PointsMaterial({
+      size: 0.5, map: sprite, color: 0x2a6f8f, transparent: true,
+      depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5, fog: true,
+    });
+    scene.add(new THREE.Points(ag, am));
   }
 
-  let mouseX = 0, mouseY = 0;
-  window.addEventListener('mousemove', e => {
-    mouseX = (e.clientX / window.innerWidth  - 0.5) * 0.4;
-    mouseY = (e.clientY / window.innerHeight - 0.5) * 0.4;
-  }, { passive: true });
+  // ── Interaction state ──
+  let parallaxYaw = 0, parallaxPitch = 0;
+  let baseYaw = 0.5, yawOffset = 0, dragPitch = 0, dragging = false;
 
-  // Scroll-driven parallax + fade as the hero leaves the viewport.
-  let scrollFactor = 0;
+  if (!coarse) {
+    window.addEventListener('mousemove', e => {
+      parallaxYaw   = (e.clientX / window.innerWidth  - 0.5) * 0.5;
+      parallaxPitch = (e.clientY / window.innerHeight - 0.5) * 0.35;
+    }, { passive: true });
+  }
+
   const heroEl = document.getElementById('home');
+  // Drag-to-rotate on desktop — only when grabbing the graphic side, never the copy.
+  if (heroEl && !coarse) {
+    heroEl.addEventListener('pointerdown', e => {
+      if (e.target.closest('.hero-copy')) return; // leave text/buttons alone
+      dragging = true;
+      heroEl.setPointerCapture?.(e.pointerId);
+    });
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      yawOffset += e.movementX * 0.006;
+      dragPitch = Math.max(-0.7, Math.min(0.7, dragPitch + e.movementY * 0.006));
+    }, { passive: true });
+    window.addEventListener('pointerup', () => { dragging = false; });
+  }
+
+  // ── Scroll parallax + fade as the hero leaves the viewport ──
+  let scrollFactor = 0;
   function updateScroll() {
     const h = heroEl ? heroEl.offsetHeight : window.innerHeight;
     scrollFactor = Math.min(1, window.scrollY / Math.max(1, h));
@@ -430,67 +479,46 @@ function initCanvas() {
       renderer.setSize(window.innerWidth, window.innerHeight);
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
+      group.position.x = window.innerWidth > 900 ? 9 : 0;
+      group.position.y = window.innerWidth > 900 ? 1 : 0;
       updateScroll();
-    }, 120);
+    }, 150);
   }, { passive: true });
 
-  // Reduced motion: render one converged, static frame — no timeline, no RAF.
+  // Reduced motion: one static, attractive 3/4 frame — no RAF, no interaction.
   if (REDUCE_MOTION) {
-    positions.set(target);
-    ptGeo.attributes.position.needsUpdate = true;
-    lineMat.opacity = 0.16;
-    buildLines();
+    group.rotation.set(0.1, -0.5, 0);
+    ptMat.opacity = 0.92; lineMat.opacity = 0.14;
     renderer.render(scene, camera);
     return;
   }
 
-  const CONVERGE_MS = 1500;
-  let startTime = performance.now();
-  let frame = 0;
-  let rafId = null;
-  let inView = true;
-  let tabVisible = true;
-
-  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+  let rafId = null, inView = true, tabVisible = true;
+  const introStart = performance.now();
+  const INTRO_MS = 1000;
 
   function animate() {
     if (!inView || !tabVisible) return;
     rafId = requestAnimationFrame(animate);
 
-    const now = performance.now();
-    const elapsed = now - startTime;
-    const p = Math.min(1, elapsed / CONVERGE_MS);
-    const e = easeOutCubic(p);
-    const t = now * 0.0004;
+    const intro = Math.min(1, (performance.now() - introStart) / INTRO_MS);
+    const ie = 1 - Math.pow(1 - intro, 3); // easeOutCubic
 
-    const pos = ptGeo.attributes.position.array;
-    for (let i = 0; i < COUNT; i++) {
-      const ix = i * 3;
-      // Ambient drift once converged — a living manifold, gently breathing.
-      const drift = e; // scale drift in as convergence completes
-      const ox = Math.sin(t + phase[i]) * 1.4 * drift;
-      const oy = Math.cos(t * 0.9 + phase[i]) * 1.1 * drift;
-      pos[ix]     = start[ix]     + (target[ix]     - start[ix])     * e + ox;
-      pos[ix + 1] = start[ix + 1] + (target[ix + 1] - start[ix + 1]) * e + oy;
-      pos[ix + 2] = start[ix + 2] + (target[ix + 2] - start[ix + 2]) * e;
-    }
-    ptGeo.attributes.position.needsUpdate = true;
+    if (!dragging) baseYaw += 0.0016;
+    const fade = 1 - scrollFactor * 0.6;
+    const glow = isMobile ? 0.6 : 1;          // lighter glow on phones (legibility + perf)
+    ptMat.opacity   = 0.92 * ie * fade * glow;
+    lineMat.opacity = 0.14 * ie * fade * glow;
 
-    // Edges draw in as nodes settle. Kept restrained so text stays legible.
-    lineMat.opacity = 0.15 * e * (1 - scrollFactor * 0.7);
-    ptMat.opacity   = 0.75 * (1 - scrollFactor * 0.6);
-
-    if (++frame % 5 === 0) buildLines();
-
-    // Mouse parallax + scroll drift.
-    scene.rotation.y += (mouseX - scene.rotation.y) * 0.03;
-    scene.rotation.x += (-mouseY + scrollFactor * 0.18 - scene.rotation.x) * 0.03;
+    group.scale.setScalar((0.72 + 0.28 * ie) * (window.innerWidth <= 900 ? 0.85 : 1));
+    group.rotation.y = baseYaw + yawOffset + parallaxYaw;
+    const targetPitch = (dragging ? dragPitch : parallaxPitch) + scrollFactor * 0.25;
+    group.rotation.x += (targetPitch - group.rotation.x) * 0.06;
     camera.position.y = -scrollFactor * 6;
 
     renderer.render(scene, camera);
   }
 
-  // Pause when the hero scrolls out of view.
   if (heroEl) {
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
@@ -500,16 +528,15 @@ function initCanvas() {
     observer.observe(heroEl);
   }
 
-  // Pause on tab blur.
   document.addEventListener('visibilitychange', () => {
     tabVisible = document.visibilityState === 'visible';
-    if (tabVisible && !rafId && inView) { startTime = performance.now() - CONVERGE_MS; animate(); }
+    if (tabVisible && !rafId && inView) animate();
     if (!tabVisible && rafId) { cancelAnimationFrame(rafId); rafId = null; }
   });
 
-  buildLines();
   animate();
 }
+
 
 /* ── 4. Cursor Halo ─────────────────────────────────────────────────────── */
 
