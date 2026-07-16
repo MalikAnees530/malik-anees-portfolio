@@ -169,6 +169,54 @@ ul { list-style: none; }
   pointer-events: none;
 }
 
+/* Ambient depth glows — soft, slow-drifting colour that fills the dark space
+   below the hero. Kept low-opacity so it reads as atmosphere behind content,
+   never noise under text. Screen-blended, GPU-cheap (transform-only motion). */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ambient__blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+.ambient__blob--cyan {
+  width: 46vmax; height: 46vmax;
+  left: -12vmax; top: 30%;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.13), transparent 68%);
+  animation: ambient-drift-a 34s ease-in-out infinite;
+}
+.ambient__blob--violet {
+  width: 40vmax; height: 40vmax;
+  right: -10vmax; top: 55%;
+  background: radial-gradient(circle, rgba(139, 123, 255, 0.12), transparent 68%);
+  animation: ambient-drift-b 46s ease-in-out infinite;
+}
+.ambient__blob--cyan2 {
+  width: 34vmax; height: 34vmax;
+  left: 34%; bottom: -12vmax;
+  background: radial-gradient(circle, rgba(0, 170, 255, 0.09), transparent 70%);
+  animation: ambient-drift-c 54s ease-in-out infinite;
+}
+@keyframes ambient-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(7vmax, -5vmax, 0) scale(1.08); }
+}
+@keyframes ambient-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-6vmax, 4vmax, 0) scale(1.1); }
+}
+@keyframes ambient-drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(5vmax, -4vmax, 0) scale(0.92); }
+}
+
 /* Cursor halo perfectly centered (400x400 / 2 = 200px offset) */
 .cursor-halo {
   position: fixed;
@@ -875,16 +923,14 @@ main { position: relative; z-index: 2; }
 .flow__arrow {
   align-self: center;
   flex: 0 0 auto;
-  width: 16px;
-  height: 8px;
+  width: 24px;
+  height: 12px;
   color: var(--signal-cyan);
-  opacity: 0.6;
+  opacity: 0.7;
 }
-.flow__arrow::after {
-  content: '→';
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.9rem;
-}
+.flow__arrow svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* dasharray > total path length (~26) so the whole arrow draws from one offset */
+.flow__arrow svg path { stroke-dasharray: 40; }
 
 /* ── 16. About Grid ────────────────────────────────────────── */
 .about-grid {
@@ -1471,11 +1517,15 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
 
   /* Architecture diagram stacks vertically with downward arrows */
   .flow { flex-direction: column; align-items: stretch; }
-  .flow__arrow { align-self: center; transform: rotate(90deg); width: 8px; }
+  .flow__arrow { align-self: center; transform: rotate(90deg); }
 
   .tl-entry { gap: 14px; grid-template-columns: 22px minmax(0, 1fr); }
 
   .footer-links { gap: 4px 14px; }
+
+  /* Ambient: lighter blur + drop the third blob to keep phones cool & smooth */
+  .ambient__blob { filter: blur(60px); }
+  .ambient__blob--cyan2 { display: none; }
 }
 
 /* ── 26. Safe-area insets for content (landscape notch) ────── */

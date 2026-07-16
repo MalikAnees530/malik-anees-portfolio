@@ -241,8 +241,16 @@ function buildFlow(project) {
     const items = stage.items
       .map(it => `<span class="flow__node${stage.terminal ? ' flow__node--out' : ''}">${escapeHTML(it)}</span>`)
       .join('');
+    // Inline SVG arrow — a single stroked path so it can "draw" itself in
+    // (stroke-dashoffset) on scroll. Natural state is fully drawn, so no-JS /
+    // reduced-motion users always see it complete.
     const arrow = i < project.flow.length - 1
-      ? '<span class="flow__arrow" aria-hidden="true"></span>'
+      ? '<span class="flow__arrow" aria-hidden="true">' +
+          '<svg viewBox="0 0 24 12" fill="none">' +
+            '<path d="M1 6 H16 M12 2 L16 6 L12 10" stroke="currentColor" ' +
+            'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />' +
+          '</svg>' +
+        '</span>'
       : '';
     return `<div class="flow__stage">
         <span class="flow__label">${escapeHTML(stage.title)}</span>
@@ -625,17 +633,43 @@ function initAnimations() {
     });
   }
 
-  // Scroll reveals (everything outside the hero).
+  // Scroll reveals (everything outside the hero) — cinematic, staggered,
+  // directional. Group siblings inside a section container so a whole grid
+  // rises together in sequence rather than each card firing on its own.
+  const grouped = new Set();
+  const REVEAL_GROUPS = [
+    '.about-grid', '.timeline-vert', '.process-grid', '.stack-grid',
+    '.project-grid', '.cert-grid', '.contact-grid', '.references-grid',
+  ];
+  REVEAL_GROUPS.forEach(sel => {
+    document.querySelectorAll(sel).forEach(container => {
+      const items = Array.from(container.querySelectorAll(':scope > .reveal'));
+      if (!items.length) return;
+      items.forEach(i => grouped.add(i));
+      gsap.from(items, {
+        y:        52,
+        opacity:   0,
+        scale:     0.985,
+        duration:  0.8,
+        stagger:   0.12,
+        ease:     'power3.out',
+        scrollTrigger: { trigger: container, start: 'top 84%', once: true },
+      });
+    });
+  });
+
+  // Leftover reveals not inside a grouped container (e.g. process-note,
+  // references-block, section headings that carry .reveal).
   document.querySelectorAll('.reveal').forEach(el => {
-    if (el.closest('#home')) return; // hero handled above
+    if (el.closest('#home') || grouped.has(el)) return; // hero + grouped handled
     gsap.from(el, {
-      y:        36,
+      y:        40,
       opacity:   0,
       duration:  0.85,
       ease:     'power3.out',
       scrollTrigger: {
         trigger: el,
-        start:   'top 90%',
+        start:   'top 88%',
         once:    true,
         onEnter: () => { setTimeout(() => { el.style.willChange = 'auto'; }, 900); },
       },
@@ -655,28 +689,48 @@ function initAnimations() {
     });
   });
 
-  // Metric count-ins.
-  document.querySelectorAll('.proof__val').forEach(el => {
-    gsap.from(el, {
-      opacity:  0,
-      y:       12,
-      duration: 0.6,
-      ease:    'power2.out',
-      scrollTrigger: { trigger: el.closest('.proof__item'), start: 'top 92%', once: true },
+  // Hero stat counters — count up when the hero settles. Tokenised so every
+  // format animates cleanly: "30 FPS", "5–20 ms" (both numbers scale), "−40%"
+  // (sign preserved), "100%". Values are already final in the DOM, so the
+  // reduced-motion / no-JS paths simply show them static.
+  document.querySelectorAll('.proof__val').forEach((el, idx) => {
+    const raw   = el.textContent;
+    // Split into runs of digits vs everything else; scale each digit-run by t.
+    const parts = raw.match(/\d+|\D+/g);
+    if (!parts) return;
+    const render = t => parts
+      .map(p => /^\d+$/.test(p) ? String(Math.round(Number(p) * t)) : p)
+      .join('');
+    el.textContent = render(0);            // zero-state now (proof is still faded in)
+    const state = { t: 0 };
+    gsap.to(state, {
+      t: 1,
+      duration: 1.4,
+      delay: 0.65 + idx * 0.08,            // after the hero reveal settles
+      ease: 'power2.out',
+      onUpdate:   () => { el.textContent = render(state.t); },
+      onComplete: () => { el.textContent = raw; },  // exact original string
     });
   });
 
-  // Architecture diagrams "draw" themselves in, left to right (shows flow direction).
+  // Architecture diagrams draw themselves in: stages rise in sequence, then the
+  // connecting arrows stroke themselves left→right (data flowing the pipeline).
   document.querySelectorAll('.flow').forEach(flow => {
-    const parts = flow.querySelectorAll('.flow__stage, .flow__arrow');
-    gsap.from(parts, {
-      opacity:  0,
-      x:       -12,
-      duration: 0.4,
-      stagger:  0.08,
-      ease:    'power2.out',
+    const stages = flow.querySelectorAll('.flow__stage');
+    const arrows = flow.querySelectorAll('.flow__arrow svg path');
+    const tl = gsap.timeline({
       scrollTrigger: { trigger: flow, start: 'top 85%', once: true },
     });
+    tl.from(stages, {
+      opacity: 0, y: 14, duration: 0.4, stagger: 0.1, ease: 'power2.out',
+    });
+    if (arrows.length) {
+      // dasharray is 40 in CSS; from 40→0 draws each arrow. gsap.from lands on
+      // the natural (fully drawn) state, so a failed/absent tween leaves them drawn.
+      tl.from(arrows, {
+        strokeDashoffset: 40, duration: 0.4, stagger: 0.1, ease: 'power1.inOut',
+      }, 0.2);
+    }
   });
 }
 
