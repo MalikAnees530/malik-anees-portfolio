@@ -903,8 +903,6 @@ main { position: relative; z-index: 2; }
   color: var(--text-dim);
 }
 .project-card__type { color: var(--accent-cyan); opacity: 0.8; }
-.project-card__period { }
-.project-card__role { }
 .project-card__sep { opacity: 0.4; }
 
 .project-card__bullets {
@@ -934,8 +932,6 @@ main { position: relative; z-index: 2; }
   padding-top: 6px;
 }
 
-.project-card__link { }
-
 /* Architecture / data-flow diagram (Phase 5) */
 .flow {
   display: flex;
@@ -964,7 +960,6 @@ main { position: relative; z-index: 2; }
   color: var(--text-dim);
 }
 .flow__nodes { display: flex; flex-direction: column; gap: 6px; height: 100%; }
-.flow__nodes--parallel { gap: 6px; }
 .flow__node {
   display: flex;
   align-items: center;
@@ -1169,7 +1164,6 @@ main { position: relative; z-index: 2; }
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
   list-style: none;
-  counter-reset: none;
 }
 .process-step {
   padding: clamp(20px, 2.6vw, 28px);

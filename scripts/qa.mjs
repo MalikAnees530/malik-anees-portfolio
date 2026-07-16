@@ -99,6 +99,13 @@ async function run() {
       if (u.startsWith('data:')) return;
       failedRequests.push(`${u} — ${r.failure()?.errorText || 'failed'}`);
     });
+    // requestfailed only fires on network-level failures; an HTTP 4xx/5xx is a
+    // "successful" request. Count those as failed too.
+    page.on('response', (res) => {
+      if (res.status() >= 400 && !res.url().startsWith('data:')) {
+        failedRequests.push(`${res.url()} — HTTP ${res.status()}`);
+      }
+    });
 
     await page.setViewport({ width, height: 900, deviceScaleFactor: 1 });
     await page.goto(base, { waitUntil: 'networkidle0', timeout: 60000 });

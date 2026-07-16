@@ -11,9 +11,10 @@ straight to Vercel.
 
 - **HTML / CSS / vanilla JS** — no framework, no bundler. (`package.json` lists only
   dev QA tooling; there is no Tailwind and no runtime dependency.)
-- **GSAP + ScrollTrigger** and **Lenis** for scroll and motion (loaded via CDN, `defer`).
-  All motion is gated behind `prefers-reduced-motion`; a safety fallback force-shows every
-  `.reveal` element if GSAP fails or motion is reduced.
+- **GSAP + ScrollTrigger** for motion (loaded via CDN, `defer`); scrolling itself is
+  native (no Lenis / scroll-hijacking). All motion is gated behind
+  `prefers-reduced-motion`; a safety fallback force-shows every `.reveal` element if
+  GSAP fails or motion is reduced.
 - **Self-hosted fonts** (`fonts/`): Space Grotesk (display) + IBM Plex Mono (data/mono).
 - **Vercel** hosting (auto-deploy from `main`). There is no contact form — contact is via
   `mailto:` / `tel:` and profile links.
