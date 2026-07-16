@@ -102,7 +102,7 @@ const PROJECTS = [
     subtitle: 'Driver Drowsiness Detection — Edge AI',
     period:   'FYP — Ongoing',
     role:     'Team Lead of 4',
-    url:      'https://github.com/MalikAnees530/Aegis-Drive-App',
+    url:      null,   // repo link intentionally not shown on this card — APK only
     apkUrl:   'https://drive.google.com/file/d/1yycz499Cm_il1n5D1CWhDotc1qRkXSzc/view?usp=sharing',
     type:     'NUML Final Year Project',
     bullets: [
@@ -281,6 +281,9 @@ function buildProjectGrid() {
     const apkButton = p.apkUrl
       ? `<a class="button button-apk" href="${escapeHTML(p.apkUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Download ${escapeHTML(p.title)} APK">⬇ Download APK</a>`
       : '';
+    const ghButton = p.url
+      ? `<a class="button button-secondary project-card__link" href="${escapeHTML(p.url)}" target="_blank" rel="noopener noreferrer">View on GitHub →</a>`
+      : '';
 
     card.innerHTML = `
       <header class="project-card__header">
@@ -305,8 +308,7 @@ function buildProjectGrid() {
         ${p.tags.map(t => `<span class="project-tag">${escapeHTML(t)}</span>`).join('\n        ')}
       </div>
       <div class="project-card__actions">
-        <a class="button button-secondary project-card__link" href="${escapeHTML(p.url)}" target="_blank" rel="noopener noreferrer">View on GitHub →</a>
-        ${apkButton}
+        ${ghButton}${apkButton}
       </div>
     `;
 
@@ -448,6 +450,20 @@ function initAnimations() {
   // Scroll reveals (everything outside the hero) — cinematic, staggered,
   // directional. Group siblings inside a section container so a whole grid
   // rises together in sequence rather than each card firing on its own.
+  //
+  // fromTo (NOT from): from() relies on reading the element's current value
+  // as the destination at lazy init — with ScrollTrigger's refresh cycle that
+  // re-read can pick up the already-applied from-state, freezing the transform
+  // at its offset while opacity animates (measured: cards faded in stuck at
+  // y=52, then snapped into place — visibly clipping whatever sat below them).
+  // Explicit end values can't be corrupted. clearProps on complete restores
+  // the cards' CSS :hover transform (inline transform would override it).
+  const revealFromTo = (targets, fromVars, toVars) => gsap.fromTo(targets, fromVars, {
+    ...toVars,
+    immediateRender: true,
+    onComplete: () => gsap.set(targets, { clearProps: 'transform,opacity' }),
+  });
+
   const grouped = new Set();
   const REVEAL_GROUPS = [
     '.about-grid', '.timeline-vert', '.process-grid', '.stack-grid',
@@ -456,17 +472,25 @@ function initAnimations() {
   REVEAL_GROUPS.forEach(sel => {
     document.querySelectorAll(sel).forEach(container => {
       const items = Array.from(container.querySelectorAll(':scope > .reveal'));
+      // The "Currently learning" note trails the process grid as the last
+      // stagger item ON THE SAME trigger. With its own trigger it could settle
+      // while step 04 was still rising 52px into place, transiently overlapping
+      // the card's tags (measured -5.7px at 834w mid-animation).
+      if (sel === '.process-grid') {
+        const note = container.parentElement.querySelector('.process-note');
+        if (note) items.push(note);
+      }
       if (!items.length) return;
       items.forEach(i => grouped.add(i));
-      gsap.from(items, {
-        y:        52,
-        opacity:   0,
-        scale:     0.985,
-        duration:  0.8,
-        stagger:   0.12,
-        ease:     'power3.out',
-        scrollTrigger: { trigger: container, start: 'top 84%', once: true },
-      });
+      revealFromTo(items,
+        { y: 52, opacity: 0, scale: 0.985 },
+        {
+          y: 0, opacity: 1, scale: 1,
+          duration: 0.8,
+          stagger:  0.12,
+          ease:     'power3.out',
+          scrollTrigger: { trigger: container, start: 'top 84%', once: true },
+        });
     });
   });
 
@@ -474,55 +498,28 @@ function initAnimations() {
   // references-block, section headings that carry .reveal).
   document.querySelectorAll('.reveal').forEach(el => {
     if (el.closest('#home') || grouped.has(el)) return; // hero + grouped handled
-    gsap.from(el, {
-      y:        40,
-      opacity:   0,
-      duration:  0.85,
-      ease:     'power3.out',
-      scrollTrigger: {
-        trigger: el,
-        start:   'top 88%',
-        once:    true,
-        onEnter: () => { setTimeout(() => { el.style.willChange = 'auto'; }, 900); },
-      },
-    });
+    revealFromTo(el,
+      { y: 40, opacity: 0 },
+      {
+        y: 0, opacity: 1,
+        duration: 0.85,
+        ease:     'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+      });
   });
 
   // Stack chip stagger.
   document.querySelectorAll('.stack-group').forEach(group => {
     const chips = group.querySelectorAll('.stack-chip');
-    gsap.from(chips, {
-      scale:    0.82,
-      opacity:   0,
-      duration:  0.4,
-      stagger:  0.035,
-      ease:     'back.out(1.5)',
-      scrollTrigger: { trigger: group, start: 'top 92%', once: true },
-    });
-  });
-
-  // Hero stat counters — count up when the hero settles. Tokenised so every
-  // format animates cleanly: "30 FPS", "5–20 ms" (both numbers scale), "−40%"
-  // (sign preserved), "100%". Values are already final in the DOM, so the
-  // reduced-motion / no-JS paths simply show them static.
-  document.querySelectorAll('.proof__val').forEach((el, idx) => {
-    const raw   = el.textContent;
-    // Split into runs of digits vs everything else; scale each digit-run by t.
-    const parts = raw.match(/\d+|\D+/g);
-    if (!parts) return;
-    const render = t => parts
-      .map(p => /^\d+$/.test(p) ? String(Math.round(Number(p) * t)) : p)
-      .join('');
-    el.textContent = render(0);            // zero-state now (proof is still faded in)
-    const state = { t: 0 };
-    gsap.to(state, {
-      t: 1,
-      duration: 1.4,
-      delay: 0.65 + idx * 0.08,            // after the hero reveal settles
-      ease: 'power2.out',
-      onUpdate:   () => { el.textContent = render(state.t); },
-      onComplete: () => { el.textContent = raw; },  // exact original string
-    });
+    revealFromTo(chips,
+      { scale: 0.82, opacity: 0 },
+      {
+        scale: 1, opacity: 1,
+        duration: 0.4,
+        stagger:  0.035,
+        ease:     'back.out(1.5)',
+        scrollTrigger: { trigger: group, start: 'top 92%', once: true },
+      });
   });
 
   // Architecture diagrams draw themselves in: stages rise in sequence, then the
