@@ -1,8 +1,13 @@
 # Bold Overhaul — Handover
 
-Branch: `bold-overhaul` (production `main` untouched until go-live).
-This document summarises the redesign, the design tokens, performance, and
-manual follow-ups.
+**Status: merged and live on `main`** (Phase 1→6 commits `b2ba919`→`4d936c6`; the
+`bold-overhaul` work branch is now folded into `main`). Auto-deploys to Vercel at
+`malikanees.dev`. This document summarises the redesign, the design tokens,
+performance, and follow-ups.
+
+The scores and quality checklist below were **independently re-verified** on
+`main` via `scripts/qa.mjs` (Puppeteer + axe-core across 7 widths) and a mobile
+Lighthouse run — see "Verification" at the bottom.
 
 ## What changed (visually)
 
@@ -67,12 +72,36 @@ portrait are all preserved.
 - Counters land on exact values; diagrams intact; `script.js` full size (no wipe).
 - Reduced-motion: static, legible, no counter/parallax motion, still looks intentional.
 
-## Manual TODOs (optional)
+## Verification (independently re-run on `main`)
 
-- **Refresh the OG preview image** (`images/og-preview.jpg`) if it depicted the
-  old dot-sphere hero — the social share card should match the new look.
-- Update `README.md` screenshots/description if it references the old hero.
-- `node_modules` picked up a temporary `lighthouse` install (via `--no-save`,
-  so it is not in `package.json` and is gitignored); run `npm prune` to remove
-  it if you want a tidy local tree.
-- Optionally delete the `bold-overhaul` branch after go-live.
+Harness: `node scripts/qa.mjs` — serves the site, drives headless Chrome, and at
+widths **375 / 414 / 768 / 1024 / 1280 / 1440 / 1920** screenshots the page, runs
+axe-core (WCAG 2.0/2.1 A+AA), and records console errors, page errors, failed
+requests, and horizontal overflow into `qa-report/`.
+
+- **All 7 widths clean:** 0 axe violations, 0 console/page errors, 0 failed
+  requests, 0px horizontal overflow.
+- **Reveal + fallback confirmed:** under `prefers-reduced-motion: reduce` all 29
+  `.reveal` elements render visible (0 hidden); under normal motion the 24
+  below-fold reveals go from hidden → all visible after scrolling. Below-fold
+  content only looks "blank" in a headless scroll-top screenshot — that is the
+  capture, not the page.
+- **Mobile Lighthouse (re-run):** Performance **95** · Accessibility **100** ·
+  Best-Practices **100** · SEO **100**. Metrics: LCP 2.7s, CLS 0.004, TBT 100ms.
+  (`qa-report/lighthouse-mobile.json`.)
+
+## Follow-ups
+
+- **OG preview image** (`images/og-preview.jpg`) — reviewed: it is a clean,
+  on-brand node-graph card with the correct name, title, and real stats (30 FPS,
+  5–20 ms, −40%). It does **not** show the removed dot-sphere, so no refresh is
+  required. Optional: regenerate it to echo the current topographic-contour hero
+  for exact visual parity with the live page.
+- **`README.md`** — rewritten to match reality (vanilla HTML/CSS/JS + GSAP/Lenis,
+  Vercel hosting, no Tailwind, no Netlify form; correct links; how to run + where
+  `STACK`/`PROJECTS` data lives).
+- `node_modules` still has a `--no-save` `lighthouse` install (gitignored, used by
+  the QA harness). Leave it if you want to keep running audits locally; `npm
+  prune` removes it.
+- The `bold-overhaul` branch (local + `origin`) is fully merged into `main` and
+  can be deleted whenever you like.

@@ -7,6 +7,9 @@ package-lock.json
 _*.mjs
 _*.js
 
+# QA harness output — keep the JSON/MD reports, not the regenerated screenshots
+qa-report/*.png
+
 # OS cruft
 .DS_Store
 Thumbs.db

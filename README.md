@@ -1,88 +1,71 @@
-## Malik Anees Portfolio
-A responsive, visually engaging, and professional web portfolio to showcase my development projects, skills, resume, and contact information.
+# Malik Anees Ahmed — Portfolio
 
-## 📖 Overview
-This project is a personal portfolio website designed and developed using HTML, CSS, JavaScript, and Tailwind CSS. It highlights my professional background, technical expertise, and featured projects. The site is fully responsive, deployed on Netlify, and serves as a central hub for potential clients, collaborators, or employers to view my work and get in touch.
+A single-page portfolio for an **AI / Edge-AI / Computer-Vision engineer**. Dark,
+engineered aesthetic (real-time, on-device, offline-first) with smooth scroll and
+orchestrated, reduced-motion-safe animation. No build step — static files deployed
+straight to Vercel.
 
-## 🎯 Purpose
-The goal of this portfolio is to present a clean, modern, and professional online presence. It includes links to my LinkedIn, GitHub, and email, and allows users to submit messages through a contact form. The design ensures mobile compatibility, fast load times, and a pleasant browsing experience. It reflects both my creativity and front-end development skills.
+**Live:** https://malikanees.dev
 
-## ✨ Features
-💼 About Me – Introduction, education, and technical background.
+## Tech stack
 
-💡 Projects Showcase – Featured projects with descriptions, links, and visuals.
+- **HTML / CSS / vanilla JS** — no framework, no bundler. (`package.json` lists only
+  dev QA tooling; there is no Tailwind and no runtime dependency.)
+- **GSAP + ScrollTrigger** and **Lenis** for scroll and motion (loaded via CDN, `defer`).
+  All motion is gated behind `prefers-reduced-motion`; a safety fallback force-shows every
+  `.reveal` element if GSAP fails or motion is reduced.
+- **Self-hosted fonts** (`fonts/`): Space Grotesk (display) + IBM Plex Mono (data/mono).
+- **Vercel** hosting (auto-deploy from `main`). There is no contact form — contact is via
+  `mailto:` / `tel:` and profile links.
 
-📬 Contact Form – A functional form to receive feedback and messages (submits via Netlify Forms).
+## Project structure
 
-🔗 Social Links – Links to my GitHub, LinkedIn, and portfolio.
+```
+index.html          Single page: #home #about #experience #process #stack
+                    #projects #certifications #contact + header/footer + PDF <dialog>
+css/base.css        One consolidated stylesheet. Design tokens live in :root.
+script.js           Vanilla JS ('use strict'). Builds the Stack + Projects grids from the
+                    STACK / PROJECTS data objects; handles reveals, cursor halo, nav spy,
+                    mobile menu, PDF modal, and the reduced-motion fallback.
+fonts/              6 self-hosted woff2 files.
+images/             profile.jpg/.webp, og-preview.jpg, cert assets.
+scripts/qa.mjs      QA harness (see below).
+```
 
-🎨 Modern Design – Built with Tailwind CSS for clean and responsive UI.
+## Editing content (no layout changes needed)
 
-📱 Responsive Layout – Optimized for desktop, tablet, and mobile.
+Content data lives at the top of `script.js`:
 
-🗂️ Modular Codebase – Organized file structure with reusable components.
+- **`STACK`** — the filterable skill matrix (categories + `learning`/`growing` flags).
+  Keep emerging skills honestly flagged (e.g. n8n = *learning*); do not upgrade them.
+- **`PROJECTS`** — the project showcase (title, summary, architecture-flow diagram, links).
 
-## 🛠️ Tech Stack
-HTML5
+Design tokens (colors, type scale, spacing, motion) live in `css/base.css` `:root` — edit
+there rather than hard-coding values in components. See `HANDOVER.md` for the token table.
 
-CSS3 / Tailwind CSS
+## Run locally
 
-JavaScript (ES6)
+```bash
+# any static server works, e.g.
+python -m http.server 8000
+# then open http://localhost:8000
+```
 
-Netlify (Hosting & Form Handling)
+## QA / verification
 
-Git + GitHub (Version Control)
+Dev-only tooling (`puppeteer-core`, `axe-core`, and a local `lighthouse`) drives the checks:
 
-## 🚀 Deployment
-The website is live and accessible via:
+```bash
+node scripts/qa.mjs   # screenshots + axe-core + console/404/overflow at 7 widths -> qa-report/
+```
 
-This workspace now contains the Malik Anees AI and Edge ML portfolio rebuild.
+Latest verified results (mobile Lighthouse): **Performance 95 · Accessibility 100 ·
+Best-Practices 100 · SEO 100**; axe-core 0 violations; 0 console errors; no horizontal
+scroll 375→1920.
 
-## 🧪 Feedback & Contact
-Users can send messages through the contact form, powered by Netlify Forms.
+## Author
 
-Feedback is stored in the Netlify dashboard.
+**Malik Anees Ahmed** — AI / Edge-AI / Computer-Vision engineer, Islamabad, Pakistan
+📧 malikaneesahmed530@gmail.com · 🔗 [LinkedIn](https://www.linkedin.com/in/malik-anees-ahmed-1a3307291/) · [GitHub](https://github.com/MalikAnees530)
 
-(Optional) Email notification feature via Netlify is available with a Pro plan.
-
-For direct inquiries, email me or connect via LinkedIn.
-
-## 🔧 Future Enhancements
-📧 Email notifications for form submissions (via backend or Zapier).
-
-📊 Analytics integration (e.g., Google Analytics).
-
-🌍 Multilingual support.
-
-🎥 Background animations or video transitions.
-
-🛡️ Form validation and spam protection enhancements.
-
-## 📋 Requirements
-Browser: Modern browsers (Chrome, Edge, Firefox, Safari)
-
-Editor: VS Code or any HTML/CSS editor
-
-Hosting: Netlify (recommended for seamless form support)
-
-## 📦 Installation (for local development)
-Edit
-git clone <your-repo-url>
-cd Noor-Malik-Portfolio
-# Open index.html in browser or use Live Server extension in VS Code
-
-## 🙌 Contributing
-Pull requests and suggestions are welcome! If you find bugs or want to add features, feel free to fork and submit a PR.
-
-## License 📝
-This project is licensed under the MIT License. See the LICENSE file for details.
-
-
-## 👩‍💻 Author
-**Malik Anees**
-IT Student  
-📍 Islamabad, Pakistan  
-📧 Email: malikaneesahmed530@gmail.com
-🔗 [LinkedIn](https://linkedin.com/in/malikaneesahmed)
-
-💡 If you like this project, don’t forget to star ⭐ it on GitHub!
+Licensed under the MIT License.
