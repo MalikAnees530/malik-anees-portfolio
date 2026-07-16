@@ -301,12 +301,18 @@ main { position: relative; z-index: 2; }
               background var(--transition), transform var(--transition);
   white-space: nowrap;
 }
-.nav-link:hover,
-.nav-link.is-active {
+.nav-link:hover {
   color: var(--text-primary);
   border-color: rgba(0, 229, 255, 0.22);
   background: rgba(0, 229, 255, 0.05);
   transform: translateY(-1px);
+}
+/* Active item carries the cyan→violet gradient tint so it reads distinctly
+   from a plain cyan hover. Text stays --text-primary for full legibility. */
+.nav-link.is-active {
+  color: var(--text-primary);
+  border-color: rgba(139, 123, 255, 0.34);
+  background: linear-gradient(120deg, rgba(0, 229, 255, 0.14), rgba(139, 123, 255, 0.13));
 }
 
 .menu-toggle {
@@ -354,11 +360,23 @@ main { position: relative; z-index: 2; }
 .section-heading p.eyebrow { margin-bottom: 14px; }
 
 .eyebrow {
-  color: var(--accent-cyan);
+  color: var(--accent-cyan);   /* solid fallback — both gradient stops are ≥ AA */
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.72rem;
   letter-spacing: 0.26em;
   text-transform: uppercase;
+}
+/* Richer cyan→violet eyebrows where text-clip is supported. Applied to the
+   word-split inner spans too, so each word keeps the gradient after GSAP wraps it. */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .eyebrow,
+  .eyebrow .word-inner {
+    background: var(--grad-accent);
+    -webkit-background-clip: text;
+            background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
 }
 
 /* ── 8. Card Base ──────────────────────────────────────────── */
@@ -372,17 +390,19 @@ main { position: relative; z-index: 2; }
 .tl-body,
 .process-step,
 .ref-card {
-  background: linear-gradient(
-    158deg,
-    rgba(14, 22, 38, 0.86) 0%,
-    rgba(10, 16, 28, 0.72) 100%
-  );
-  border: 1px solid var(--line-soft);
+  /* Glass surface (padding-box) + a faint cyan→violet gradient border
+     (border-box). The border stays subtle at rest; hover intensifies it and
+     adds a soft dual glow. Text sits on the frosted padding-box, so the glow
+     — an outer shadow — never touches legibility. */
+  background:
+    linear-gradient(158deg, rgba(14, 22, 38, 0.86) 0%, rgba(10, 16, 28, 0.72) 100%) padding-box,
+    linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(139, 123, 255, 0.18)) border-box;
+  border: 1px solid transparent;
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  transition: border-color var(--transition), box-shadow var(--transition),
+  transition: background var(--transition), box-shadow var(--transition),
               transform var(--transition);
 }
 .info-card:hover,
@@ -393,8 +413,12 @@ main { position: relative; z-index: 2; }
 .tl-body:hover,
 .process-step:hover,
 .exp-card:hover {
-  border-color: rgba(0, 229, 255, 0.2);
-  box-shadow: var(--shadow-elevated), 0 0 0 1px rgba(0, 229, 255, 0.08);
+  background:
+    linear-gradient(158deg, rgba(16, 25, 42, 0.9) 0%, rgba(11, 18, 31, 0.78) 100%) padding-box,
+    linear-gradient(135deg, rgba(0, 229, 255, 0.55), rgba(139, 123, 255, 0.45)) border-box;
+  box-shadow: var(--shadow-elevated),
+              0 0 28px -8px var(--glow-cyan),
+              0 0 44px -14px var(--glow-violet);
   transform: translateY(-3px);
 }
 
@@ -640,14 +664,15 @@ main { position: relative; z-index: 2; }
 .button:active { transform: translateY(0); }
 
 .button-primary {
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(0, 229, 255, 0.06));
+  /* cyan→violet gradient (was cyan-only) for a richer primary action */
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.20), rgba(139, 123, 255, 0.14));
   color: var(--text-primary);
   border-color: rgba(0, 229, 255, 0.34);
 }
 .button-primary:hover {
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.28), rgba(0, 229, 255, 0.12));
-  border-color: rgba(0, 229, 255, 0.55);
-  box-shadow: 0 0 24px rgba(0, 229, 255, 0.20);
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.30), rgba(139, 123, 255, 0.22));
+  border-color: rgba(139, 123, 255, 0.5);
+  box-shadow: 0 0 22px -2px var(--glow-cyan), 0 0 30px -6px var(--glow-violet);
 }
 
 .button-resume {
@@ -918,9 +943,11 @@ main { position: relative; z-index: 2; }
   flex-wrap: wrap;
   gap: 8px;
   padding: 16px;
-  border: 1px solid var(--line-soft);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: rgba(0, 229, 255, 0.03);
+  background:
+    rgba(0, 229, 255, 0.03) padding-box,
+    linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(139, 123, 255, 0.15)) border-box;
 }
 .flow__stage {
   flex: 1 1 auto;

@@ -232,7 +232,7 @@ function buildStackGrid() {
   }
 }
 
-function buildFlow(project) {
+function buildFlow(project, pIndex = 0) {
   // Accessible summary of the whole pipeline for screen readers.
   const aria = project.title + ' architecture: ' +
     project.flow.map(s => s.title + ' (' + s.items.join(', ') + ')').join(' → ') + '.';
@@ -243,11 +243,17 @@ function buildFlow(project) {
       .join('');
     // Inline SVG arrow — a single stroked path so it can "draw" itself in
     // (stroke-dashoffset) on scroll. Natural state is fully drawn, so no-JS /
-    // reduced-motion users always see it complete.
+    // reduced-motion users always see it complete. Stroke is a cyan→violet
+    // gradient (Phase 4 diagram highlight); id is unique per arrow.
+    const gid = `flowgrad-${pIndex}-${i}`;
     const arrow = i < project.flow.length - 1
       ? '<span class="flow__arrow" aria-hidden="true">' +
           '<svg viewBox="0 0 24 12" fill="none">' +
-            '<path d="M1 6 H16 M12 2 L16 6 L12 10" stroke="currentColor" ' +
+            `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0">` +
+              '<stop offset="0" stop-color="#00e5ff" />' +
+              '<stop offset="1" stop-color="#8b7bff" />' +
+            '</linearGradient></defs>' +
+            `<path d="M1 6 H16 M12 2 L16 6 L12 10" stroke="url(#${gid})" ` +
             'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />' +
           '</svg>' +
         '</span>'
@@ -267,7 +273,7 @@ function buildProjectGrid() {
 
   const frag = document.createDocumentFragment();
 
-  PROJECTS.forEach(p => {
+  PROJECTS.forEach((p, pIndex) => {
     const card = document.createElement('div');
     card.className = 'project-card reveal';
     card.setAttribute('role', 'listitem');
@@ -291,7 +297,7 @@ function buildProjectGrid() {
         <span class="project-card__sep" aria-hidden="true">·</span>
         <span class="project-card__role">${escapeHTML(p.role)}</span>
       </p>
-      ${buildFlow(p)}
+      ${buildFlow(p, pIndex)}
       <ul class="project-card__bullets" aria-label="Key highlights">
         ${p.bullets.map(b => `<li>${escapeHTML(b)}</li>`).join('\n        ')}
       </ul>
