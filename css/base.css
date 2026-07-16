@@ -1591,6 +1591,22 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
   .ambient__blob--cyan2 { display: none; }
 }
 
+/* ── 25b. Touch-target sizing — guarantee ≥44px tap areas on touch devices ── */
+@media (pointer: coarse) {
+  /* .button renders ~43.4px from min-height:44 alone (sub-pixel line-box);
+     nudge it clear of 44 on touch without changing the desktop look. */
+  .button { min-height: 46px; }
+  /* Inline contact / reference / footer links are text-exempt from target
+     size, but make them comfortably tappable on phones anyway. */
+  a.contact-row__value,
+  .ref-card a,
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+  }
+}
+
 /* ── 26. Safe-area insets for content (landscape notch) ────── */
 @supports (padding: max(0px)) {
   .section,
