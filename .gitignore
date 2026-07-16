@@ -8,7 +8,10 @@ _*.mjs
 _*.js
 
 # QA harness output — keep the JSON/MD reports, not the regenerated screenshots
+# or the multi-MB Chrome traces (both reproducible via scripts/qa.mjs + perf.mjs)
 qa-report/*.png
+qa-report/**/*.png
+qa-report/**/trace-*.json
 
 # OS cruft
 .DS_Store

@@ -1,0 +1,63 @@
+{
+  "base": "http://localhost:8126/",
+  "profiles": [
+    {
+      "profile": "Slow 4G + 4x CPU",
+      "cpu": 4,
+      "loadMs": 2613,
+      "loadScriptMs": 694,
+      "scroll": {
+        "frames": 240,
+        "avgFrameMs": 16.87,
+        "fps": 59.3,
+        "maxFrameMs": 33.4,
+        "jankFrames": 3,
+        "longFrames": 0,
+        "longtasks": [
+          246,
+          58,
+          51,
+          193,
+          388,
+          72
+        ]
+      },
+      "scrollScriptMs": 382,
+      "scrollLayoutMs": 78,
+      "scrollRecalcMs": 390,
+      "trace": "trace-4x.json"
+    },
+    {
+      "profile": "Fast 3G + 6x CPU",
+      "cpu": 6,
+      "loadMs": 3706,
+      "loadScriptMs": 824,
+      "scroll": {
+        "frames": 239,
+        "avgFrameMs": 18.62,
+        "fps": 53.7,
+        "maxFrameMs": 50,
+        "jankFrames": 25,
+        "longFrames": 0,
+        "longtasks": [
+          565,
+          55,
+          145,
+          63,
+          834,
+          78,
+          56,
+          56,
+          51,
+          55,
+          64,
+          59
+        ]
+      },
+      "scrollScriptMs": 301,
+      "scrollLayoutMs": 87,
+      "scrollRecalcMs": 310,
+      "trace": "trace-6x.json"
+    }
+  ]
+}

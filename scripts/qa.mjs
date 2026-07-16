@@ -7,7 +7,7 @@
 // Requires: puppeteer-core + axe-core (devDependencies) and a local Chrome.
 
 import http from 'node:http';
-import { readFile, mkdir, writeFile, rm } from 'node:fs/promises';
+import { readFile, mkdir, writeFile, rm, readdir } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -66,8 +66,14 @@ function startServer() {
 
 async function run() {
   if (!CHROME) throw new Error('No Chrome/Edge binary found. Set CHROME_PATH.');
-  await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
+  // Clear only this harness's own top-level output — never recurse into
+  // sibling report dirs (baseline/, final/) that other runs own.
+  for (const name of await readdir(OUT).catch(() => [])) {
+    if (/^w\d+\.png$/.test(name) || name === 'report.json' || name === 'summary.md') {
+      await rm(path.join(OUT, name), { force: true });
+    }
+  }
   const axeSrc = await readFile(axePath, 'utf8');
 
   const server = await startServer();
