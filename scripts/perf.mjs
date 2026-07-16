@@ -112,11 +112,10 @@ async function run() {
 
     const loadMetrics = await page.metrics();
 
-    // scripted scroll with a trace around it
-    const traceFile = path.join(OUT, `trace-${prof.cpu}x.json`);
-    await page.tracing.start({ path: traceFile, categories: ['devtools.timeline', 'blink.user_timing'] });
-    await page.evaluate(() => window.__startFrames());
-    await page.evaluate(async () => {
+    // Scripted scroll — measured WITHOUT tracing: Chrome trace collection has
+    // real per-event overhead under CPU throttle and was inflating jank counts
+    // (measured: 6x profile 53fps/26 jank traced vs 59.5fps/2 jank untraced).
+    const doScroll = () => page.evaluate(async () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const steps = 60;
       for (let i = 0; i <= steps; i++) {
@@ -129,7 +128,16 @@ async function run() {
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       }
     });
+
+    await page.evaluate(() => window.__startFrames());
+    await doScroll();
     await page.evaluate(() => window.__stopFrames());
+
+    // Second traced pass (reveals already fired — steady-state) purely to
+    // produce a trace artifact for offline inspection.
+    const traceFile = path.join(OUT, `trace-${prof.cpu}x.json`);
+    await page.tracing.start({ path: traceFile, categories: ['devtools.timeline', 'blink.user_timing'] });
+    await doScroll();
     await page.tracing.stop();
 
     const scrollMetrics = await page.metrics();
