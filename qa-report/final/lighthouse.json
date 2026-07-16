@@ -1,0 +1,18 @@
+{
+  "mobile": {
+    "scores": {
+      "performance": 94,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "LCP": "2.6 s",
+      "CLS": "0.004",
+      "TBT": "200 ms",
+      "FCP": "1.2 s",
+      "SI": "2.0 s",
+      "TTI": "2.6 s"
+    }
+  }
+}

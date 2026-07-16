@@ -57,7 +57,10 @@ python -m http.server 8000
 Dev-only tooling (`puppeteer-core`, `axe-core`, and a local `lighthouse`) drives the checks:
 
 ```bash
-node scripts/qa.mjs   # screenshots + axe-core + console/404/overflow at 7 widths -> qa-report/
+node scripts/qa.mjs         # 16 viewports (320→2560 + landscape/foldable/zoom): screenshots,
+                            # axe-core, console/404/overflow, touch targets, header clipping
+node scripts/perf.mjs       # CPU (4x/6x) + network throttled scroll-FPS harness
+node scripts/lighthouse.mjs # mobile + desktop Lighthouse (production-parity gzip)
 ```
 
 Latest verified results (mobile Lighthouse): **Performance 95 · Accessibility 100 ·
