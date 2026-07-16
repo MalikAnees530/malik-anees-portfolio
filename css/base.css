@@ -451,6 +451,7 @@ main { position: relative; z-index: 2; }
 .hero-section {
   position: relative;
   isolation: isolate;              /* own stacking context: texture sits below copy/portrait */
+  min-height: calc(100vh - var(--nav-h));   /* fallback: browsers without svh drop the line below */
   min-height: calc(100svh - var(--nav-h));
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -1547,6 +1548,7 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
     flex-direction: column;
     gap: 6px;
     z-index: 99;
+    max-height: calc(100vh - var(--nav-h));   /* fallback: browsers without svh */
     max-height: calc(100svh - var(--nav-h) - env(safe-area-inset-top, 0px));
     overflow-y: auto;
   }
