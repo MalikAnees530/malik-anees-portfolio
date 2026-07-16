@@ -590,17 +590,6 @@ main { position: relative; z-index: 2; }
   border-radius: calc(var(--radius-xl) - 6px);
   filter: saturate(1.04) contrast(1.02);
 }
-.portrait-node {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--signal-cyan);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
-}
-.portrait-node--a { top: 14%;  left: -7px;  }
-.portrait-node--b { top: 62%;  right: -7px; }
-.portrait-node--c { bottom: 9%; left: 22%; background: var(--ember); box-shadow: 0 0 12px rgba(255, 138, 61, 0.7); }
 .hero-portrait figcaption {
   display: flex;
   flex-direction: column;
@@ -618,45 +607,6 @@ main { position: relative; z-index: 2; }
 .portrait-open {
   font-size: 0.78rem;
   color: var(--text-dim);
-}
-
-/* ── 10. Proof (woven evidence, source-labelled) ───────────── */
-.proof {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-  margin-top: 36px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.proof__item {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 18px 20px 18px 0;
-  border-left: 1px solid var(--line-soft);
-  padding-left: 20px;
-}
-.proof__item:first-child { border-left: 0; padding-left: 0; }
-.proof__val {
-  font-size: clamp(1.5rem, 3vw, 2.1rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  color: var(--signal-cyan);
-  line-height: 1;
-}
-.proof__label {
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  margin-top: 4px;
-}
-.proof__src {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: var(--fs-micro);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  margin-top: 4px;
 }
 
 /* ── 12. Buttons ───────────────────────────────────────────── */
@@ -1568,8 +1518,6 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
   .cert-grid { grid-template-columns: 1fr; }
   .contact-grid { grid-template-columns: 1fr; }
   .references-grid { grid-template-columns: 1fr; }
-  .proof { grid-template-columns: repeat(2, 1fr); }
-  .proof__item:nth-child(3) { border-left: 0; padding-left: 0; }
   .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -1587,7 +1535,6 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
   /* (nav collapse handled at <=900px above) */
 
   .hero-section { padding-top: 28px; padding-bottom: 48px; }
-  .proof { grid-template-columns: repeat(2, 1fr); }
 
   .stack-grid { grid-template-columns: 1fr; }
   .project-grid { grid-template-columns: 1fr; }
