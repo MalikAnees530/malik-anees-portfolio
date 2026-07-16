@@ -149,7 +149,23 @@ numbers are the ones in this section and `qa-report/final/`.
 
 ### Production (live `malikanees.dev`, post-merge)
 
-<!-- LIVE_NUMBERS -->
+Measured with Lighthouse 12 (simulated Slow 4G + 4× CPU for mobile, desktop
+preset for desktop) against `https://malikanees.dev/` after the merge deployed.
+Deploy verified: the hardened CSS is being served and HTML ships brotli
+(28 KB → 7.7 KB over the wire). Seven mobile runs total:
+
+| | Perf | A11y | Best-Practices | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| **Mobile** (median) | **91** (range 82–94) | 100 | 100 | 100 | 2.6–2.7 s | **0.004** | 150–240 ms |
+| **Desktop** | **99** | 100 | 100 | 100 | 0.7 s | 0.011 | 10 ms |
+
+The live-lab LCP reads ~0.6 s above the local production-parity number
+(2.0 s): the simulation models a cold TLS connection to the real edge
+(FCP floor ≈ 2.0 s), which no page change can remove. Preload trimming was
+A/B-tested and **rejected on data** — dropping the grotesk-400/mono-400
+preloads regressed FCP (1.2 → 1.5 s) and CLS (0.004 → up to 0.063) with no
+LCP gain, so the three above-fold preloads stay. The only recurring layout
+shift on the live page is the decorative hero SVG at 0.004.
 
 ## Follow-ups
 
