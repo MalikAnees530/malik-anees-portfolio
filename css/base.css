@@ -134,7 +134,7 @@ body::before {
 html, body, main { max-width: 100vw; overflow-x: hidden; }
 
 a { color: inherit; text-decoration: none; }
-button, a { -webkit-tap-highlight-color: transparent; cursor: pointer; }
+button, a { -webkit-tap-highlight-color: transparent; cursor: pointer; touch-action: manipulation; }
 img { display: block; max-width: 100%; height: auto; }
 ul { list-style: none; }
 
@@ -1572,6 +1572,13 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
 }
 
 /* ── 25. Responsive — Mobile ────────────────────────────────── */
+/* Ultra-narrow (folded foldables ~280px): the full-tracking brand (206px) +
+   menu button don't fit inside 248px — the button was clipped by the page's
+   overflow-x guard. Tighten the brand only here. */
+@media (max-width: 359px) {
+  .brand { font-size: 0.78rem; letter-spacing: 0.12em; gap: 5px; }
+}
+
 @media (max-width: 640px) {
   :root { --nav-h: 64px; --scroll-pad: 80px; }
   body { padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px)); }
@@ -1614,6 +1621,19 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
     display: inline-flex;
     align-items: center;
     min-height: 46px;
+  }
+  /* Footer links are flex ITEMS (blockified), so they're real block-level
+     targets: guarantee the 44px width too (short labels like "Email"
+     measured 43px). Touch-only, invisible on desktop. */
+  .footer-links a {
+    min-width: 44px;
+    justify-content: center;
+  }
+  /* Header brand link measured 206x25 — give it the full 44px hit height.
+     Same text position: the nav centers it vertically either way. */
+  .brand {
+    min-height: 44px;
+    align-items: center;
   }
 }
 

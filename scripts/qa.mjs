@@ -22,7 +22,28 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'qa-report');
 const PORT = 8123;
 
-const WIDTHS = [375, 414, 768, 1024, 1280, 1440, 1920];
+// Viewport matrix: phone/tablet/desktop widths (mobile emulation ≤ 834 so
+// pointer:coarse CSS + touch-target rules are exercised), landscape phone,
+// folded + unfolded foldable, ultra-wide, and a 200%-zoom equivalent
+// (browser zoom halves the CSS viewport: 1280 window @200% == 640px layout).
+const VIEWPORTS = [
+  { label: 'w320',      width: 320,  height: 658,  mobile: true },
+  { label: 'w360',      width: 360,  height: 740,  mobile: true },
+  { label: 'w375',      width: 375,  height: 812,  mobile: true },
+  { label: 'w390',      width: 390,  height: 844,  mobile: true },
+  { label: 'w414',      width: 414,  height: 896,  mobile: true },
+  { label: 'w768',      width: 768,  height: 1024, mobile: true },
+  { label: 'w834',      width: 834,  height: 1194, mobile: true },
+  { label: 'w1024',     width: 1024, height: 900 },
+  { label: 'w1280',     width: 1280, height: 900 },
+  { label: 'w1440',     width: 1440, height: 900 },
+  { label: 'w1920',     width: 1920, height: 1080 },
+  { label: 'w2560',     width: 2560, height: 1200 },
+  { label: 'landscape', width: 844,  height: 390,  mobile: true },
+  { label: 'fold280',   width: 280,  height: 653,  mobile: true },
+  { label: 'fold653',   width: 653,  height: 841,  mobile: true },
+  { label: 'zoom200',   width: 640,  height: 450 },
+];
 
 // Resolve a Chrome/Edge binary (env override wins).
 const CHROME =
@@ -70,7 +91,7 @@ async function run() {
   // Clear only this harness's own top-level output — never recurse into
   // sibling report dirs (baseline/, final/) that other runs own.
   for (const name of await readdir(OUT).catch(() => [])) {
-    if (/^w\d+\.png$/.test(name) || name === 'report.json' || name === 'summary.md') {
+    if (/^(w\d+|landscape|fold\d+|zoom\d+)\.png$/.test(name) || name === 'report.json' || name === 'summary.md') {
       await rm(path.join(OUT, name), { force: true });
     }
   }
@@ -86,7 +107,7 @@ async function run() {
 
   const report = { base, generatedAt: null, widths: {} };
 
-  for (const width of WIDTHS) {
+  for (const vp of VIEWPORTS) {
     const page = await browser.newPage();
     const consoleErrors = [];
     const pageErrors = [];
@@ -107,20 +128,76 @@ async function run() {
       }
     });
 
-    await page.setViewport({ width, height: 900, deviceScaleFactor: 1 });
+    await page.setViewport({
+      width: vp.width, height: vp.height, deviceScaleFactor: 1,
+      isMobile: !!vp.mobile, hasTouch: !!vp.mobile,
+    });
     await page.goto(base, { waitUntil: 'networkidle0', timeout: 60000 });
     // let intro/scroll animations settle
     await new Promise((r) => setTimeout(r, 1200));
 
-    // horizontal overflow check
+    // horizontal overflow check — plus fixed-header fit: overflow-x:hidden can
+    // silently CLIP fixed elements (found: menu button cut off at 280px), which
+    // scrollWidth never sees. Verify every visible header child sits fully
+    // inside the viewport and the brand doesn't overlap the menu button.
     const overflow = await page.evaluate(() => {
       const de = document.documentElement;
       const scrollW = Math.max(de.scrollWidth, document.body.scrollWidth);
-      return { scrollW, clientW: de.clientWidth, overflow: scrollW - de.clientWidth };
+      const clipped = [];
+      for (const el of document.querySelectorAll('.site-nav *')) {
+        const s = getComputedStyle(el);
+        if (s.display === 'none' || s.visibility === 'hidden') continue;
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && (r.right > innerWidth + 0.5 || r.left < -0.5)) {
+          clipped.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} [${Math.round(r.left)},${Math.round(r.right)}] vs vw ${innerWidth}`);
+        }
+      }
+      const brand = document.querySelector('.brand')?.getBoundingClientRect();
+      const toggle = document.querySelector('.menu-toggle');
+      if (brand && toggle && getComputedStyle(toggle).display !== 'none') {
+        const t = toggle.getBoundingClientRect();
+        if (brand.right > t.left) clipped.push(`brand overlaps menu-toggle by ${Math.round(brand.right - t.left)}px`);
+      }
+      return { scrollW, clientW: de.clientWidth, overflow: scrollW - de.clientWidth, clipped };
     });
 
+    // touch-target audit (touch viewports only): visible interactive elements
+    // must be ≥44px tall; sub-44px-wide inline TEXT links are the documented
+    // WCAG inline exception, but real controls (buttons, chips) must be ≥44
+    // both ways. Also flag any two targets whose rects sit closer than 8px.
+    const touchTargets = vp.mobile ? await page.evaluate(() => {
+      const els = [...document.querySelectorAll('a[href], button')].filter((el) => {
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && s.visibility !== 'hidden';
+      });
+      const inline = (el) => el.tagName === 'A' && getComputedStyle(el).display.startsWith('inline') && !el.classList.contains('button');
+      const small = [];
+      for (const el of els) {
+        const r = el.getBoundingClientRect();
+        if (r.height < 44 || (r.width < 44 && !inline(el))) {
+          small.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} "${(el.textContent || '').trim().slice(0, 24)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
+        }
+      }
+      const tooClose = [];
+      for (let i = 0; i < els.length; i++) {
+        for (let j = i + 1; j < els.length; j++) {
+          if (els[i].contains(els[j]) || els[j].contains(els[i])) continue;
+          const a = els[i].getBoundingClientRect(), b = els[j].getBoundingClientRect();
+          const gapX = Math.max(a.left, b.left) - Math.min(a.right, b.right);
+          const gapY = Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom);
+          if (gapX < 0 && gapY < 0) continue; // overlapping/nested layout quirk — reported via size
+          const gap = Math.max(gapX, gapY);
+          if (gap >= 0 && gap < 8 && (Math.min(a.width, a.height) < 44 || Math.min(b.width, b.height) < 44)) {
+            tooClose.push(`${(els[i].textContent || '').trim().slice(0, 14)} ↔ ${(els[j].textContent || '').trim().slice(0, 14)} gap ${gap.toFixed(1)}px`);
+          }
+        }
+      }
+      return { small, tooClose: tooClose };
+    }) : { small: [], tooClose: [] };
+
     // full-page screenshot
-    const shot = path.join(OUT, `w${width}.png`);
+    const shot = path.join(OUT, `${vp.label}.png`);
     await page.screenshot({ path: shot, fullPage: true });
 
     // axe
@@ -136,18 +213,22 @@ async function run() {
       }));
     });
 
-    report.widths[width] = {
+    report.widths[vp.label] = {
+      viewport: `${vp.width}x${vp.height}${vp.mobile ? ' touch' : ''}`,
       overflowPx: overflow.overflow,
       hasHorizontalScroll: overflow.overflow > 1,
+      headerClipped: overflow.clipped,
       consoleErrors,
       pageErrors,
       failedRequests,
       axeViolations: axe,
+      touchTargetsTooSmall: touchTargets.small,
+      touchTargetsTooClose: touchTargets.tooClose,
       screenshot: path.basename(shot),
     };
 
-    const flag = (overflow.overflow > 1 || consoleErrors.length || pageErrors.length || axe.length || failedRequests.length) ? 'ISSUES' : 'clean';
-    console.log(`w${width}: ${flag} | overflow ${overflow.overflow}px | console ${consoleErrors.length} | pageErr ${pageErrors.length} | 404s ${failedRequests.length} | axe ${axe.length}`);
+    const flag = (overflow.overflow > 1 || overflow.clipped.length || consoleErrors.length || pageErrors.length || axe.length || failedRequests.length || touchTargets.small.length || touchTargets.tooClose.length) ? 'ISSUES' : 'clean';
+    console.log(`${vp.label}: ${flag} | overflow ${overflow.overflow}px | clip ${overflow.clipped.length} | console ${consoleErrors.length} | pageErr ${pageErrors.length} | 404s ${failedRequests.length} | axe ${axe.length} | touch ${touchTargets.small.length}/${touchTargets.tooClose.length}`);
     await page.close();
   }
 
@@ -159,31 +240,38 @@ async function run() {
   await writeFile(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2));
 
   // human summary
-  let totalAxe = 0, totalConsole = 0, totalOverflow = 0, total404 = 0;
+  let totalAxe = 0, totalConsole = 0, totalOverflow = 0, total404 = 0, totalTouch = 0, totalClip = 0;
   const lines = ['# QA report', '', `Generated: ${report.generatedAt}`, `Base: ${base}`, ''];
-  lines.push('| width | overflow | console err | page err | 404s | axe |');
-  lines.push('|---|---|---|---|---|---|');
-  for (const w of WIDTHS) {
-    const r = report.widths[w];
+  lines.push('| viewport | size | overflow | console err | page err | 404s | axe | touch small/close |');
+  lines.push('|---|---|---|---|---|---|---|---|');
+  for (const vp of VIEWPORTS) {
+    const r = report.widths[vp.label];
     totalAxe += r.axeViolations.length;
     totalConsole += r.consoleErrors.length + r.pageErrors.length;
     totalOverflow += r.hasHorizontalScroll ? 1 : 0;
     total404 += r.failedRequests.length;
-    lines.push(`| ${w} | ${r.overflowPx}px | ${r.consoleErrors.length} | ${r.pageErrors.length} | ${r.failedRequests.length} | ${r.axeViolations.length} |`);
+    totalTouch += r.touchTargetsTooSmall.length + r.touchTargetsTooClose.length;
+    totalClip += r.headerClipped.length;
+    lines.push(`| ${vp.label} | ${r.viewport} | ${r.overflowPx}px | ${r.consoleErrors.length} | ${r.pageErrors.length} | ${r.failedRequests.length} | ${r.axeViolations.length} | ${r.touchTargetsTooSmall.length}/${r.touchTargetsTooClose.length} |`);
   }
-  lines.push('', `**Totals:** axe ${totalAxe}, console/page errors ${totalConsole}, widths with horizontal scroll ${totalOverflow}, failed requests ${total404}.`, '');
-  if (totalAxe) {
-    lines.push('## axe violations (detail)', '');
-    for (const w of WIDTHS) {
-      for (const v of report.widths[w].axeViolations) {
-        lines.push(`- [w${w}] **${v.id}** (${v.impact}): ${v.help} — ${v.nodes.join(', ')}`);
+  lines.push('', `**Totals:** axe ${totalAxe}, console/page errors ${totalConsole}, viewports with horizontal scroll ${totalOverflow}, failed requests ${total404}, touch-target issues ${totalTouch}, header clipping ${totalClip}.`, '');
+  for (const [title, key] of [['axe violations', 'axeViolations'], ['touch targets too small', 'touchTargetsTooSmall'], ['touch targets too close', 'touchTargetsTooClose'], ['header clipping', 'headerClipped']]) {
+    const any = VIEWPORTS.some((vp) => report.widths[vp.label][key].length);
+    if (!any) continue;
+    lines.push(`## ${title} (detail)`, '');
+    for (const vp of VIEWPORTS) {
+      for (const v of report.widths[vp.label][key]) {
+        lines.push(typeof v === 'string'
+          ? `- [${vp.label}] ${v}`
+          : `- [${vp.label}] **${v.id}** (${v.impact}): ${v.help} — ${v.nodes.join(', ')}`);
       }
     }
+    lines.push('');
   }
   await writeFile(path.join(OUT, 'summary.md'), lines.join('\n'));
 
   console.log('\nWrote qa-report/report.json, qa-report/summary.md, and screenshots.');
-  const clean = totalAxe === 0 && totalConsole === 0 && totalOverflow === 0 && total404 === 0;
+  const clean = totalAxe === 0 && totalConsole === 0 && totalOverflow === 0 && total404 === 0 && totalTouch === 0 && totalClip === 0;
   console.log(clean ? 'RESULT: CLEAN' : 'RESULT: ISSUES FOUND (see summary.md)');
   process.exitCode = clean ? 0 : 1;
 }
