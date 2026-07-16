@@ -147,7 +147,6 @@ ul { list-style: none; }
 
 /* ── 3. Background Decorations ─────────────────────────────── */
 .bg-grid,
-#canvas,
 .cursor-halo {
   position: fixed;
   inset: 0;
@@ -162,11 +161,6 @@ ul { list-style: none; }
     linear-gradient(90deg, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
   background-size: 72px 72px;
   mask-image: linear-gradient(180deg, rgba(0,0,0,0.85), transparent 88%);
-}
-
-#canvas {
-  z-index: 0;
-  pointer-events: none;
 }
 
 /* Ambient depth glows — soft, slow-drifting colour that fills the dark space
@@ -415,14 +409,49 @@ main { position: relative; z-index: 2; }
 
 /* ── 9. Hero Section ───────────────────────────────────────── */
 .hero-section {
+  position: relative;
+  isolation: isolate;              /* own stacking context: texture sits below copy/portrait */
   min-height: calc(100svh - var(--nav-h));
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   align-items: center;
   gap: clamp(28px, 5vw, 64px);
   padding: clamp(28px, 4vw, 56px) clamp(16px, 4vw, 40px);
   max-width: 1360px;
   margin: 0 auto;
+}
+
+/* ── Quiet premium hero texture (replaces the old WebGL dot-sphere) ───────── */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;                      /* below hero-copy / hero-portrait (z-index 2) */
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Soft, expensive-looking wash — faint cyan + violet tints, never neon */
+.hero-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(58% 68% at 76% 40%, rgba(0, 229, 255, 0.07), transparent 70%),
+    radial-gradient(52% 60% at 94% 70%, rgba(139, 123, 255, 0.06), transparent 72%);
+}
+/* Faint topographic contour lines, masked so they dissolve at the edges */
+.hero-topo {
+  position: absolute;
+  top: 50%;
+  right: -4%;
+  width: min(760px, 70%);
+  aspect-ratio: 1 / 1;
+  color: var(--accent-cyan);
+  opacity: 0.17;
+  transform: translateY(-50%) translate3d(var(--px, 0px), var(--py, 0px), 0);
+  transition: transform 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+  -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 52%, transparent 100%);
 }
 
 .hero-copy { position: relative; z-index: 2; max-width: 760px; }
@@ -501,12 +530,17 @@ main { position: relative; z-index: 2; }
 }
 .portrait-frame {
   position: relative;
-  width: min(320px, 78%);
+  width: min(390px, 90%);
   aspect-ratio: 3 / 4;
   border-radius: var(--radius-xl);
   padding: 6px;
-  background: linear-gradient(158deg, rgba(0, 229, 255, 0.28), rgba(255, 138, 61, 0.14));
-  box-shadow: var(--shadow-elevated), 0 0 0 1px rgba(0, 229, 255, 0.14);
+  /* Palette gradient ring + soft dual glow — the portrait is the hero anchor now */
+  background: linear-gradient(158deg, rgba(0, 229, 255, 0.5), rgba(139, 123, 255, 0.4));
+  box-shadow:
+    var(--shadow-elevated),
+    0 0 0 1px rgba(0, 229, 255, 0.16),
+    0 0 90px -28px var(--glow-cyan),
+    0 0 130px -44px var(--glow-violet);
 }
 .portrait-frame img {
   width: 100%;
@@ -1456,7 +1490,9 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
     justify-items: start;
   }
   .hero-portrait { order: -1; align-items: flex-start; }
-  .portrait-frame { width: min(240px, 60%); }
+  .portrait-frame { width: min(300px, 74%); }
+  /* Texture even lighter and re-centred now the layout is single-column */
+  .hero-topo { opacity: 0.11; width: min(560px, 98%); right: -16%; }
 
   /* Nav collapses */
   .menu-toggle { display: flex; }

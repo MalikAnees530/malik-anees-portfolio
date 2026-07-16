@@ -311,240 +311,33 @@ function buildProjectGrid() {
   grid.setAttribute('aria-busy', 'false');
 }
 
-/* ── 3. Three.js Signature Hero — interactive 3D face-mesh point cloud ───── */
+/* ── 3. Hero Texture Parallax — subtle pointer drift on the contour layer ── */
 
-function initCanvas() {
-  const canvas = document.getElementById('canvas');
-  if (!canvas || typeof THREE === 'undefined') return;
+function initHeroParallax() {
+  // Quiet, tasteful only: nudge the topographic texture a few px toward the
+  // pointer. No orbiting, no drag, no dense particles. Desktop pointers only;
+  // touch and reduced-motion users get the static texture.
+  if (REDUCE_MOTION || window.matchMedia('(pointer: coarse)').matches) return;
 
-  const isMobile = window.innerWidth < 700;
-  const coarse   = window.matchMedia('(pointer: coarse)').matches;
+  const topo = document.querySelector('.hero-topo');
+  const hero = document.getElementById('home');
+  if (!topo || !hero) return;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2)); // cap
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  const MAX = 14; // px of drift at the viewport edge — deliberately small
+  let raf = null;
 
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x080d17, 0.018); // depth-of-field feel
-
-  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
-  camera.position.z = 34;
-
-  // Compose with the portrait: nudge the head right-of-centre on desktop.
-  const group = new THREE.Group();
-  group.position.x = window.innerWidth > 900 ? 9 : 0;
-  group.position.y = window.innerWidth > 900 ? 1 : 0;
-  scene.add(group);
-
-  // ── Soft round glowing point sprite ──
-  function makeSprite() {
-    const c = document.createElement('canvas');
-    c.width = c.height = 64;
-    const g = c.getContext('2d');
-    const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grd.addColorStop(0.0, 'rgba(255,255,255,1)');
-    grd.addColorStop(0.3, 'rgba(255,255,255,0.55)');
-    grd.addColorStop(1.0, 'rgba(255,255,255,0)');
-    g.fillStyle = grd;
-    g.fillRect(0, 0, 64, 64);
-    return new THREE.CanvasTexture(c);
-  }
-  const sprite = makeSprite();
-
-  // ── Head-shaped point cloud (Fibonacci sphere → ellipsoid + nose bump) ──
-  const COUNT = isMobile ? 520 : 1400;
-  const RX = 8, RY = 10, RZ = 8.5;
-  const GOLDEN = Math.PI * (3 - Math.sqrt(5));
-  const CYAN   = [0.05, 0.86, 1.0];
-  const VIOLET = [0.55, 0.48, 1.0];
-
-  const positions = new Float32Array(COUNT * 3);
-  const colors    = new Float32Array(COUNT * 3);
-
-  for (let i = 0; i < COUNT; i++) {
-    const yN = 1 - (i / (COUNT - 1)) * 2;      // 1 → -1
-    const r  = Math.sqrt(Math.max(0, 1 - yN * yN));
-    const th = i * GOLDEN;
-    let x = Math.cos(th) * r, y = yN, z = Math.sin(th) * r;
-
-    let X = x * RX, Y = y * RY, Z = z * RZ;
-    // subtle nose/brow bump on the front hemisphere → reads as a face
-    if (Z > 0) {
-      const bump = Math.exp(-((X * X) / 10 + ((Y + 1.5) * (Y + 1.5)) / 14)) * 3.2;
-      Z += bump;
-    }
-    positions[i * 3] = X; positions[i * 3 + 1] = Y; positions[i * 3 + 2] = Z;
-
-    const col = (i % 8 === 0) ? VIOLET : CYAN; // ~12% violet accents
-    colors[i * 3] = col[0]; colors[i * 3 + 1] = col[1]; colors[i * 3 + 2] = col[2];
-  }
-
-  const ptGeo = new THREE.BufferGeometry();
-  ptGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  ptGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-  const ptMat = new THREE.PointsMaterial({
-    size: isMobile ? 0.85 : 1.15,
-    map: sprite,
-    vertexColors: true,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    sizeAttenuation: true,
-    fog: true,
-    opacity: 0,               // fades in during intro
-  });
-  const points = new THREE.Points(ptGeo, ptMat);
-  group.add(points);
-
-  // ── Static mesh edges: connect each point to its 2 nearest neighbours.
-  //    Computed ONCE (rigid body rotates as a group → no per-frame rebuild). ──
-  const seen = new Set();
-  const linePos = [];
-  const NEIGHBOURS = 2;
-  for (let a = 0; a < COUNT; a++) {
-    const ax = positions[a * 3], ay = positions[a * 3 + 1], az = positions[a * 3 + 2];
-    const best = [];
-    for (let b = 0; b < COUNT; b++) {
-      if (b === a) continue;
-      const dx = ax - positions[b * 3], dy = ay - positions[b * 3 + 1], dz = az - positions[b * 3 + 2];
-      const d = dx * dx + dy * dy + dz * dz;
-      if (best.length < NEIGHBOURS) { best.push([d, b]); best.sort((m, n) => m[0] - n[0]); }
-      else if (d < best[NEIGHBOURS - 1][0]) { best[NEIGHBOURS - 1] = [d, b]; best.sort((m, n) => m[0] - n[0]); }
-    }
-    for (const [, b] of best) {
-      const key = a < b ? a + '_' + b : b + '_' + a;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      linePos.push(ax, ay, az, positions[b * 3], positions[b * 3 + 1], positions[b * 3 + 2]);
-    }
-  }
-  const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(linePos), 3));
-  const lineMat = new THREE.LineBasicMaterial({
-    color: 0x35b8e0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, fog: true,
-  });
-  group.add(new THREE.LineSegments(lineGeo, lineMat));
-
-  // ── Faint ambient scatter for depth (desktop only) ──
-  if (!isMobile) {
-    const AN = 70;
-    const ap = new Float32Array(AN * 3);
-    for (let i = 0; i < AN; i++) {
-      ap[i * 3] = (Math.random() - 0.5) * 120;
-      ap[i * 3 + 1] = (Math.random() - 0.5) * 80;
-      ap[i * 3 + 2] = (Math.random() - 0.5) * 40 - 20;
-    }
-    const ag = new THREE.BufferGeometry();
-    ag.setAttribute('position', new THREE.BufferAttribute(ap, 3));
-    const am = new THREE.PointsMaterial({
-      size: 0.5, map: sprite, color: 0x2a6f8f, transparent: true,
-      depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5, fog: true,
+  window.addEventListener('mousemove', e => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = null;
+      const nx = (e.clientX / window.innerWidth  - 0.5) * 2;  // -1 → 1
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      // move opposite the pointer for a gentle depth feel
+      topo.style.setProperty('--px', (-nx * MAX).toFixed(1) + 'px');
+      topo.style.setProperty('--py', (-ny * MAX).toFixed(1) + 'px');
     });
-    scene.add(new THREE.Points(ag, am));
-  }
-
-  // ── Interaction state ──
-  let parallaxYaw = 0, parallaxPitch = 0;
-  let baseYaw = 0.5, yawOffset = 0, dragPitch = 0, dragging = false;
-
-  if (!coarse) {
-    window.addEventListener('mousemove', e => {
-      parallaxYaw   = (e.clientX / window.innerWidth  - 0.5) * 0.5;
-      parallaxPitch = (e.clientY / window.innerHeight - 0.5) * 0.35;
-    }, { passive: true });
-  }
-
-  const heroEl = document.getElementById('home');
-  // Drag-to-rotate on desktop — only when grabbing the graphic side, never the copy.
-  if (heroEl && !coarse) {
-    heroEl.addEventListener('pointerdown', e => {
-      if (e.target.closest('.hero-copy')) return; // leave text/buttons alone
-      dragging = true;
-      heroEl.setPointerCapture?.(e.pointerId);
-    });
-    window.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      yawOffset += e.movementX * 0.006;
-      dragPitch = Math.max(-0.7, Math.min(0.7, dragPitch + e.movementY * 0.006));
-    }, { passive: true });
-    window.addEventListener('pointerup', () => { dragging = false; });
-  }
-
-  // ── Scroll parallax + fade as the hero leaves the viewport ──
-  let scrollFactor = 0;
-  function updateScroll() {
-    const h = heroEl ? heroEl.offsetHeight : window.innerHeight;
-    scrollFactor = Math.min(1, window.scrollY / Math.max(1, h));
-  }
-  window.addEventListener('scroll', updateScroll, { passive: true });
-  updateScroll();
-
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      group.position.x = window.innerWidth > 900 ? 9 : 0;
-      group.position.y = window.innerWidth > 900 ? 1 : 0;
-      updateScroll();
-    }, 150);
   }, { passive: true });
-
-  // Reduced motion: one static, attractive 3/4 frame — no RAF, no interaction.
-  if (REDUCE_MOTION) {
-    group.rotation.set(0.1, -0.5, 0);
-    ptMat.opacity = 0.92; lineMat.opacity = 0.14;
-    renderer.render(scene, camera);
-    return;
-  }
-
-  let rafId = null, inView = true, tabVisible = true;
-  const introStart = performance.now();
-  const INTRO_MS = 1000;
-
-  function animate() {
-    if (!inView || !tabVisible) return;
-    rafId = requestAnimationFrame(animate);
-
-    const intro = Math.min(1, (performance.now() - introStart) / INTRO_MS);
-    const ie = 1 - Math.pow(1 - intro, 3); // easeOutCubic
-
-    if (!dragging) baseYaw += 0.0016;
-    const fade = 1 - scrollFactor * 0.6;
-    const glow = isMobile ? 0.6 : 1;          // lighter glow on phones (legibility + perf)
-    ptMat.opacity   = 0.92 * ie * fade * glow;
-    lineMat.opacity = 0.14 * ie * fade * glow;
-
-    group.scale.setScalar((0.72 + 0.28 * ie) * (window.innerWidth <= 900 ? 0.85 : 1));
-    group.rotation.y = baseYaw + yawOffset + parallaxYaw;
-    const targetPitch = (dragging ? dragPitch : parallaxPitch) + scrollFactor * 0.25;
-    group.rotation.x += (targetPitch - group.rotation.x) * 0.06;
-    camera.position.y = -scrollFactor * 6;
-
-    renderer.render(scene, camera);
-  }
-
-  if (heroEl) {
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      if (inView && !rafId && tabVisible) animate();
-      if (!inView && rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    }, { threshold: 0 });
-    observer.observe(heroEl);
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    tabVisible = document.visibilityState === 'visible';
-    if (tabVisible && !rafId && inView) animate();
-    if (!tabVisible && rafId) { cancelAnimationFrame(rafId); rafId = null; }
-  });
-
-  animate();
 }
-
 
 /* ── 4. Cursor Halo ─────────────────────────────────────────────────────── */
 
@@ -876,8 +669,6 @@ function boot() {
   buildProjectGrid();
 
   const afterLoad = () => {
-    if (typeof THREE !== 'undefined') initCanvas();
-
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !REDUCE_MOTION) {
       initAnimations();
     } else {
@@ -897,6 +688,7 @@ function boot() {
   }
 
   initCursorHalo();
+  initHeroParallax();
   initNavSpy();
   initMobileMenu();
   initPdfModal();

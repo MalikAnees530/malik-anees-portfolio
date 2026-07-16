@@ -24,7 +24,6 @@
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23080d17'/%3E%3Cpolygon points='50,15 85,35 85,65 50,85 15,65 15,35' fill='none' stroke='%2300e5ff' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%2300e5ff'/%3E%3C/svg%3E" />
 
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 
   <!-- Self-hosted fonts: preload the above-the-fold weights to avoid FOUT/CLS -->
@@ -47,8 +46,6 @@
     <span class="ambient__blob ambient__blob--violet"></span>
     <span class="ambient__blob ambient__blob--cyan2"></span>
   </div>
-
-  <canvas id="canvas" aria-hidden="true" style="pointer-events: none; z-index: 0;"></canvas>
 
   <div class="cursor-halo" id="cursor-halo" aria-hidden="true"></div>
 
@@ -84,6 +81,36 @@
   <main id="main-content">
 
     <section id="home" class="hero-section" aria-labelledby="hero-name">
+
+      <!-- Quiet premium texture: soft gradient wash + faint topographic contours.
+           Pure SVG/CSS — no WebGL. Pointer parallax added by JS on desktop only. -->
+      <div class="hero-bg" aria-hidden="true">
+        <svg class="hero-topo" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" fill="none">
+          <defs>
+            <linearGradient id="topoGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#00e5ff" />
+              <stop offset="1" stop-color="#8b7bff" />
+            </linearGradient>
+            <path id="topoRing"
+              d="M300 108 C402 108 484 168 498 292 C512 404 440 484 320 494
+                 C208 502 118 440 108 328 C98 216 198 108 300 108 Z" />
+          </defs>
+          <g stroke="url(#topoGrad)" stroke-width="1.1" vector-effect="non-scaling-stroke">
+            <use href="#topoRing" transform="translate(300 300) scale(0.14) translate(-300 -300)" />
+            <use href="#topoRing" transform="translate(300 300) scale(0.25) translate(-300 -300)" />
+            <use href="#topoRing" transform="translate(300 300) scale(0.36) translate(-300 -300)" />
+            <use href="#topoRing" transform="translate(300 300) scale(0.47) translate(-300 -300)" />
+            <use href="#topoRing" transform="translate(300 300) scale(0.58) translate(-300 -300)" />
+            <use href="#topoRing" transform="translate(300 300) scale(0.69) translate(-300 -300)" />
+            <use href="#topoRing" transform="translate(300 300) scale(0.80) translate(-300 -300)" />
+            <use href="#topoRing" transform="translate(300 300) scale(0.91) translate(-300 -300)" />
+            <use href="#topoRing" transform="translate(300 300) scale(1.02) translate(-300 -300)" />
+            <use href="#topoRing" transform="translate(300 300) scale(1.13) translate(-300 -300)" />
+            <use href="#topoRing" transform="translate(300 300) scale(1.24) translate(-300 -300)" />
+          </g>
+        </svg>
+      </div>
+
       <div class="hero-copy">
 
         <p class="eyebrow hero-eyebrow" data-split="words">
@@ -615,7 +642,6 @@
     </div>
   </dialog>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"          defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"  defer></script>
   <script src="script.js" defer></script>
