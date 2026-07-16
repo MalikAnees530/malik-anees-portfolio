@@ -11,9 +11,10 @@ straight to Vercel.
 
 - **HTML / CSS / vanilla JS** — no framework, no bundler. (`package.json` lists only
   dev QA tooling; there is no Tailwind and no runtime dependency.)
-- **GSAP + ScrollTrigger** and **Lenis** for scroll and motion (loaded via CDN, `defer`).
-  All motion is gated behind `prefers-reduced-motion`; a safety fallback force-shows every
-  `.reveal` element if GSAP fails or motion is reduced.
+- **GSAP + ScrollTrigger** for motion (loaded via CDN, `defer`); scrolling itself is
+  native (no Lenis / scroll-hijacking). All motion is gated behind
+  `prefers-reduced-motion`; a safety fallback force-shows every `.reveal` element if
+  GSAP fails or motion is reduced.
 - **Self-hosted fonts** (`fonts/`): Space Grotesk (display) + IBM Plex Mono (data/mono).
 - **Vercel** hosting (auto-deploy from `main`). There is no contact form — contact is via
   `mailto:` / `tel:` and profile links.
@@ -56,7 +57,10 @@ python -m http.server 8000
 Dev-only tooling (`puppeteer-core`, `axe-core`, and a local `lighthouse`) drives the checks:
 
 ```bash
-node scripts/qa.mjs   # screenshots + axe-core + console/404/overflow at 7 widths -> qa-report/
+node scripts/qa.mjs         # 16 viewports (320→2560 + landscape/foldable/zoom): screenshots,
+                            # axe-core, console/404/overflow, touch targets, header clipping
+node scripts/perf.mjs       # CPU (4x/6x) + network throttled scroll-FPS harness
+node scripts/lighthouse.mjs # mobile + desktop Lighthouse (production-parity gzip)
 ```
 
 Latest verified results (mobile Lighthouse): **Performance 95 · Accessibility 100 ·

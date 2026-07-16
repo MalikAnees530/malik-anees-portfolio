@@ -349,23 +349,36 @@ function initHeroParallax() {
 
 function initCursorHalo() {
   const halo = document.getElementById('cursor-halo');
-  if (!halo || window.matchMedia('(pointer: coarse)').matches) {
-    if (halo) halo.style.display = 'none';
+  if (!halo) return;
+  // Gated off for touch AND reduced-motion, like every other pointer effect.
+  if (REDUCE_MOTION || window.matchMedia('(pointer: coarse)').matches) {
+    halo.style.display = 'none';
     return;
   }
 
   let mx = window.innerWidth  / 2;
   let my = window.innerHeight / 2;
   let cx = mx, cy = my;
+  let raf = null;
 
-  window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
-
-  (function loop() {
+  // Single self-cancelling loop: runs only while the halo is still converging
+  // on the pointer, then idles (no per-frame work while the mouse is at rest).
+  const step = () => {
     cx += (mx - cx) * 0.10;
     cy += (my - cy) * 0.10;
-    halo.style.transform = `translate(${cx - 200}px, ${cy - 200}px)`;
-    requestAnimationFrame(loop);
-  })();
+    if (Math.abs(mx - cx) < 0.5 && Math.abs(my - cy) < 0.5) {
+      cx = mx; cy = my;
+      raf = null;
+    } else {
+      raf = requestAnimationFrame(step);
+    }
+    halo.style.transform = `translate3d(${cx - 200}px, ${cy - 200}px, 0)`;
+  };
+
+  window.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    if (raf === null) raf = requestAnimationFrame(step);
+  }, { passive: true });
 }
 
 /* ── 5. GSAP Animations — staged hero load + scroll reveals ──────────────── */
@@ -380,7 +393,7 @@ function initAnimations() {
     el.innerHTML = words
       .map(w =>
         `<span class="word-wrap" style="display:inline-block;overflow:hidden">` +
-        `<span class="word-inner" style="display:inline-block">${w}</span></span>`
+        `<span class="word-inner" style="display:inline-block">${escapeHTML(w)}</span></span>`
       )
       .join(' ');
 
@@ -542,14 +555,26 @@ function initCardTilt() {
   const MAX = 5; // degrees
   document.querySelectorAll('.project-card, .cert-card').forEach(card => {
     card.classList.add('tilt');
+    // rAF-batched: pointermove can fire far above frame rate; do the layout
+    // read (getBoundingClientRect) + style write at most once per frame.
+    let raf = null;
+    let lastX = 0, lastY = 0;
     card.addEventListener('pointermove', e => {
-      const r = card.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width  - 0.5;
-      const py = (e.clientY - r.top)  / r.height - 0.5;
-      card.style.transform =
-        `perspective(900px) rotateX(${(-py * MAX).toFixed(2)}deg) rotateY(${(px * MAX).toFixed(2)}deg) translateY(-4px)`;
+      lastX = e.clientX; lastY = e.clientY;
+      if (raf !== null) return;
+      raf = requestAnimationFrame(() => {
+        raf = null;
+        const r = card.getBoundingClientRect();
+        const px = (lastX - r.left) / r.width  - 0.5;
+        const py = (lastY - r.top)  / r.height - 0.5;
+        card.style.transform =
+          `perspective(900px) rotateX(${(-py * MAX).toFixed(2)}deg) rotateY(${(px * MAX).toFixed(2)}deg) translateY(-4px)`;
+      });
     });
-    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    card.addEventListener('pointerleave', () => {
+      if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+      card.style.transform = '';
+    });
   });
 }
 
@@ -632,6 +657,10 @@ function initPdfModal() {
     modal.style.display = 'none';
     openers.forEach(btn => btn.addEventListener('click', () => { modal.style.display = 'flex'; }));
     closers.forEach(btn => btn.addEventListener('click', () => { modal.style.display = 'none'; }));
+    // Native <dialog> closes on Escape for free — mirror it in the fallback.
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && modal.style.display === 'flex') modal.style.display = 'none';
+    });
     return;
   }
 

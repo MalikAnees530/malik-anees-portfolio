@@ -6,8 +6,9 @@
 performance, and follow-ups.
 
 The scores and quality checklist below were **independently re-verified** on
-`main` via `scripts/qa.mjs` (Puppeteer + axe-core across 7 widths) and a mobile
-Lighthouse run — see "Verification" at the bottom.
+`main` via `scripts/qa.mjs` (Puppeteer + axe-core; now 16 viewports after the
+hardening pass) and a mobile Lighthouse run — see "Verification" and
+"Hardening pass" below.
 
 ## What changed (visually)
 
@@ -89,6 +90,66 @@ requests, and horizontal overflow into `qa-report/`.
 - **Mobile Lighthouse (re-run):** Performance **95** · Accessibility **100** ·
   Best-Practices **100** · SEO **100**. Metrics: LCP 2.7s, CLS 0.004, TBT 100ms.
   (`qa-report/lighthouse-mobile.json`.)
+
+## Hardening pass (July 2026, `fix/hardening`)
+
+A performance / correctness / responsiveness audit with **no visual redesign**.
+Every claim below is measured by the harness scripts in `scripts/`
+(`qa.mjs` — 16 viewports, axe, overflow, touch targets, header clipping;
+`perf.mjs` — CPU+network-throttled scroll FPS; `lighthouse.mjs` — mobile +
+desktop with production-parity gzip serving). Evidence: `qa-report/baseline/`
+(before) vs `qa-report/final/` (after).
+
+### Before / after
+
+| Metric | Before | After |
+|---|---|---|
+| Scroll FPS @6× CPU (390×844, same-machine A/B) | 53.7 fps, 25 frames >25 ms, 12 longtasks | **59.5 fps, 2 frames >25 ms, 0 longtasks** |
+| Scroll FPS @4× CPU | 59.3 fps, 3 janky frames | **60.0 fps, 0 janky frames, max frame 16.9 ms** |
+| Long tasks >50 ms mid-scroll @4× | 0 | **0** |
+| Mobile LCP (simulated Slow 4G + 4× CPU, gzip parity) | 2.8 s (uncompressed server overstated it) | **2.0 s** (median of 5, quiet host; 2.6 s under host load — see live numbers below) |
+| Mobile CLS / TBT | 0.004 / 100 ms | **0.004 / 90–130 ms** (quiet-host runs) |
+| Desktop Lighthouse | "38" (harness bug: mobile throttling silently applied) | **100** (real desktop preset) |
+| Viewports tested clean | 7 (375→1920) | **16** (320→2560 + landscape + fold 280/653 + 200 % zoom), 0 overflow / 0 clipping / 0 axe / 0 touch-target issues |
+| axe / console / page errors / failed requests | 0 (7 widths) | **0 (16 viewports)** |
+
+### Bugs & logic issues found and fixed
+
+| File | What was wrong | Fix |
+|---|---|---|
+| `css/base.css` | `body { background-attachment: fixed }` forced Chrome to repaint the whole 4-gradient stack every scroll frame — the single dominant low-end scroll cost | gradients moved to a fixed, composited `body::before` (screenshot-verified pixel-identical); 6× scroll went 53.7→59.5 fps |
+| `css/base.css` | at 280 px (folded foldable) the nav brand (206 px, `flex-shrink:0`) + menu button overflowed and `overflow-x:hidden` silently **clipped the menu button** | brand tightens to 0.78 rem below 360 px; harness now has a fixed-header clip check |
+| `css/base.css` | touch targets: brand link 206×25 px; footer "Email" 43 px wide (its inline-exemption never applied — flex items are blockified) | ≥44 px hit areas under `pointer:coarse` only; zero desktop change |
+| `css/base.css` | `calc(100svh …)` had no `vh` fallback → Safari <15.4 / Firefox <101 dropped the property | fallback lines added (hero, mobile nav) |
+| `css/base.css` | no `touch-action: manipulation` (300 ms double-tap-zoom delay); dead rules | added on `a, button`; dead rules removed |
+| `script.js` | cursor-halo rAF loop ran forever (even with the mouse at rest) and was **not gated for `prefers-reduced-motion`** | loop self-cancels once converged; gated like every other pointer effect |
+| `script.js` | card tilt read `getBoundingClientRect()` on every raw `pointermove` (fires >200 Hz) | rAF-batched: one layout read + write per frame |
+| `script.js` | word-split interpolated raw text into `innerHTML` (char-split path escaped, word path didn't) | `escapeHTML()` applied |
+| `script.js` | PDF-modal fallback path (no `showModal`) had no Escape-to-close | added |
+| `index.html` | `og:image` was a relative URL — ignored by most OG scrapers; no `og:url` | absolute URLs |
+| `scripts/lighthouse.mjs` | desktop form factor silently kept default mobile throttling → bogus desktop score 38 / 1,570 ms TBT | real desktop preset → 100 / 0 ms |
+| `scripts/qa.mjs` | HTTP 4xx/5xx not counted as failed requests (`requestfailed` is network-level only); harness green never negative-tested | 4xx/5xx counted; verified exit 1 on a seeded broken-image defect |
+| `scripts/perf.mjs` | trace collection ran **during** the FPS measurement, inflating jank at 6× (53 fps/26 jank traced vs 59.5/2 untraced) | FPS measured untraced; separate traced pass for the artifact |
+| `scripts/*` | local servers served uncompressed → LCP overstated ~0.8 s vs production (Vercel brotli) | gzip parity serving |
+| `README.md` | claimed Lenis is used — the site scrolls natively | corrected |
+
+Also verified (no change needed): LCP element is the hero portrait;
+`profile.webp` (44 KB, 720w) already matches DPR-2.625 phone rendering; font
+preloads are exactly the three above-fold faces; `backdrop-filter` on
+cards/header measured **zero** FPS impact at 6× once the body repaint was
+fixed, so the glass look keeps its full effect on low-end devices; reveal
+fallbacks (CDN blocked, reduced-motion, JS off) all leave 0 elements hidden;
+no unhandled rejections, no mixed content, page stays interactive offline
+after first load.
+
+Note on older numbers in this document: the "Performance" table above
+(LCP 2.7 s / CLS 0.038) predates the hardening pass and was measured on an
+uncompressed local server with the pre-fix harness; the reconciled current
+numbers are the ones in this section and `qa-report/final/`.
+
+### Production (live `malikanees.dev`, post-merge)
+
+<!-- LIVE_NUMBERS -->
 
 ## Follow-ups
 

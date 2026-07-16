@@ -1,69 +1,214 @@
 {
   "base": "http://localhost:8123/",
-  "generatedAt": "2026-07-16T06:26:55.194Z",
+  "generatedAt": "2026-07-16T11:27:58.237Z",
   "widths": {
-    "375": {
+    "w320": {
+      "viewport": "320x658 touch",
       "overflowPx": 0,
       "hasHorizontalScroll": false,
+      "headerClipped": [],
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": [],
       "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
+      "screenshot": "w320.png"
+    },
+    "w360": {
+      "viewport": "360x740 touch",
+      "overflowPx": 0,
+      "hasHorizontalScroll": false,
+      "headerClipped": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
+      "screenshot": "w360.png"
+    },
+    "w375": {
+      "viewport": "375x812 touch",
+      "overflowPx": 0,
+      "hasHorizontalScroll": false,
+      "headerClipped": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
       "screenshot": "w375.png"
     },
-    "414": {
+    "w390": {
+      "viewport": "390x844 touch",
       "overflowPx": 0,
       "hasHorizontalScroll": false,
+      "headerClipped": [],
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": [],
       "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
+      "screenshot": "w390.png"
+    },
+    "w414": {
+      "viewport": "414x896 touch",
+      "overflowPx": 0,
+      "hasHorizontalScroll": false,
+      "headerClipped": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
       "screenshot": "w414.png"
     },
-    "768": {
+    "w768": {
+      "viewport": "768x1024 touch",
       "overflowPx": 0,
       "hasHorizontalScroll": false,
+      "headerClipped": [],
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": [],
       "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
       "screenshot": "w768.png"
     },
-    "1024": {
+    "w834": {
+      "viewport": "834x1194 touch",
       "overflowPx": 0,
       "hasHorizontalScroll": false,
+      "headerClipped": [],
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": [],
       "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
+      "screenshot": "w834.png"
+    },
+    "w1024": {
+      "viewport": "1024x900",
+      "overflowPx": 0,
+      "hasHorizontalScroll": false,
+      "headerClipped": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
       "screenshot": "w1024.png"
     },
-    "1280": {
+    "w1280": {
+      "viewport": "1280x900",
       "overflowPx": 0,
       "hasHorizontalScroll": false,
+      "headerClipped": [],
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": [],
       "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
       "screenshot": "w1280.png"
     },
-    "1440": {
+    "w1440": {
+      "viewport": "1440x900",
       "overflowPx": 0,
       "hasHorizontalScroll": false,
+      "headerClipped": [],
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": [],
       "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
       "screenshot": "w1440.png"
     },
-    "1920": {
+    "w1920": {
+      "viewport": "1920x1080",
       "overflowPx": 0,
       "hasHorizontalScroll": false,
+      "headerClipped": [],
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": [],
       "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
       "screenshot": "w1920.png"
+    },
+    "w2560": {
+      "viewport": "2560x1200",
+      "overflowPx": 0,
+      "hasHorizontalScroll": false,
+      "headerClipped": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
+      "screenshot": "w2560.png"
+    },
+    "landscape": {
+      "viewport": "844x390 touch",
+      "overflowPx": 0,
+      "hasHorizontalScroll": false,
+      "headerClipped": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
+      "screenshot": "landscape.png"
+    },
+    "fold280": {
+      "viewport": "280x653 touch",
+      "overflowPx": 0,
+      "hasHorizontalScroll": false,
+      "headerClipped": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
+      "screenshot": "fold280.png"
+    },
+    "fold653": {
+      "viewport": "653x841 touch",
+      "overflowPx": 0,
+      "hasHorizontalScroll": false,
+      "headerClipped": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
+      "screenshot": "fold653.png"
+    },
+    "zoom200": {
+      "viewport": "640x450",
+      "overflowPx": 0,
+      "hasHorizontalScroll": false,
+      "headerClipped": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "axeViolations": [],
+      "touchTargetsTooSmall": [],
+      "touchTargetsTooClose": [],
+      "screenshot": "zoom200.png"
     }
   }
 }
