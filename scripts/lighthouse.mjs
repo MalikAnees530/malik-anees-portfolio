@@ -10,6 +10,7 @@ import http from 'node:http';
 import { createReadStream } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const lighthouse = (await import('lighthouse')).default;
@@ -25,12 +26,22 @@ process.env.CHROME_PATH = process.env.CHROME_PATH ||
 
 const MIME = { '.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.avif':'image/avif','.woff2':'font/woff2','.pdf':'application/pdf' };
 
+// gzip text assets: production (Vercel) always serves brotli/gzip over HTTP/2,
+// so an uncompressed local server would systematically overstate LCP/FCP.
+const COMPRESS = new Set(['.html', '.css', '.js', '.json', '.svg']);
 const server = http.createServer((req, res) => {
   let u = decodeURIComponent(req.url.split('?')[0]);
   if (u === '/') u = '/index.html';
   const fp = path.join(ROOT, u);
-  res.setHeader('Content-Type', MIME[path.extname(fp).toLowerCase()] || 'application/octet-stream');
-  createReadStream(fp).on('error', () => res.writeHead(404).end()).pipe(res);
+  const ext = path.extname(fp).toLowerCase();
+  res.setHeader('Content-Type', MIME[ext] || 'application/octet-stream');
+  const stream = createReadStream(fp).on('error', () => res.writeHead(404).end());
+  if (COMPRESS.has(ext) && /gzip/.test(req.headers['accept-encoding'] || '')) {
+    res.setHeader('Content-Encoding', 'gzip');
+    stream.pipe(zlib.createGzip({ level: 9 })).pipe(res);
+  } else {
+    stream.pipe(res);
+  }
 });
 await new Promise((r) => server.listen(PORT, r));
 await mkdir(OUT, { recursive: true });

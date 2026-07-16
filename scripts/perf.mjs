@@ -12,6 +12,7 @@
 import http from 'node:http';
 import { createReadStream, accessSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
+import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -42,13 +43,22 @@ const PROFILES = [
 const MIME = { '.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.avif':'image/avif','.woff2':'font/woff2','.pdf':'application/pdf' };
 
 function startServer() {
+  // gzip text assets to mirror production (Vercel brotli) — see lighthouse.mjs
+  const COMPRESS = new Set(['.html', '.css', '.js', '.json', '.svg']);
   return new Promise((resolve) => {
     const s = http.createServer((req, res) => {
       let u = decodeURIComponent(req.url.split('?')[0]);
       if (u === '/') u = '/index.html';
       const fp = path.join(ROOT, u);
-      res.setHeader('Content-Type', MIME[path.extname(fp).toLowerCase()] || 'application/octet-stream');
-      createReadStream(fp).on('error', () => res.writeHead(404).end()).pipe(res);
+      const ext = path.extname(fp).toLowerCase();
+      res.setHeader('Content-Type', MIME[ext] || 'application/octet-stream');
+      const stream = createReadStream(fp).on('error', () => res.writeHead(404).end());
+      if (COMPRESS.has(ext) && /gzip/.test(req.headers['accept-encoding'] || '')) {
+        res.setHeader('Content-Encoding', 'gzip');
+        stream.pipe(zlib.createGzip({ level: 9 })).pipe(res);
+      } else {
+        stream.pipe(res);
+      }
     });
     s.listen(PORT, () => resolve(s));
   });
