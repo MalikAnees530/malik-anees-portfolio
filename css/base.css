@@ -1586,6 +1586,28 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
   }
 }
 
+/* ── 25c. Phones / touch: no per-card backdrop blur ──────────
+   Cards are already 72–86% opaque over an ambient layer that is itself
+   blurred, so the per-card blur is visually negligible on small screens but
+   costs a backdrop pass per card while scrolling. A/B at 6x CPU
+   (scripts/_ab-perf.mjs, variant B) showed fewer janky frames without it.
+   The header keeps its glass blur. */
+@media (max-width: 900px), (pointer: coarse) {
+  .card-base,
+  .info-card,
+  .stack-group,
+  .project-card,
+  .cert-card,
+  .contact-card,
+  .exp-card,
+  .tl-body,
+  .process-step,
+  .ref-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
 /* ── 26. Safe-area insets for content (landscape notch) ────── */
 @supports (padding: max(0px)) {
   .section,

@@ -1,6 +1,6 @@
 # QA report
 
-Generated: 2026-07-16T11:27:58.237Z
+Generated: 2026-12-08T00:39:10.581Z
 Base: http://localhost:8123/
 
 | viewport | size | overflow | console err | page err | 404s | axe | touch small/close |

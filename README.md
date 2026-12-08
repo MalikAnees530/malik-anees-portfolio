@@ -1,7 +1,7 @@
 # Malik Anees Ahmed — Portfolio
 
-A single-page portfolio for an **AI / Edge-AI / Computer-Vision engineer**. Dark,
-engineered aesthetic (real-time, on-device, offline-first) with smooth scroll and
+A single-page portfolio for an **AI engineer (computer vision · LLM applications ·
+full-stack · Android)**. Dark, engineered aesthetic with smooth native scroll and
 orchestrated, reduced-motion-safe animation. No build step — static files deployed
 straight to Vercel.
 
@@ -63,13 +63,13 @@ node scripts/perf.mjs       # CPU (4x/6x) + network throttled scroll-FPS harness
 node scripts/lighthouse.mjs # mobile + desktop Lighthouse (production-parity gzip)
 ```
 
-Latest verified results (mobile Lighthouse): **Performance 95 · Accessibility 100 ·
+Last verified Lighthouse results (mobile, previous release): **Performance 95 · Accessibility 100 ·
 Best-Practices 100 · SEO 100**; axe-core 0 violations; 0 console errors; no horizontal
 scroll 375→1920.
 
 ## Author
 
-**Malik Anees Ahmed** — AI / Edge-AI / Computer-Vision engineer, Islamabad, Pakistan
-📧 malikaneesahmed530@gmail.com · 🔗 [LinkedIn](https://www.linkedin.com/in/malik-anees-ahmed-1a3307291/) · [GitHub](https://github.com/MalikAnees530)
+**Malik Anees Ahmed** — AI Engineer (Computer Vision · LLM Applications), Islamabad, Pakistan
+📧 malikaneesahmed530@gmail.com · 🔗 [LinkedIn](https://www.linkedin.com/in/malikaneesahmed/) · [GitHub](https://github.com/MalikAnees530)
 
 Licensed under the MIT License.
