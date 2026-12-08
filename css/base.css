@@ -382,6 +382,22 @@ main { position: relative; z-index: 2; }
   color: var(--text-primary);   /* solid — no gradient/fade */
 }
 .section-heading p.eyebrow { margin-bottom: 14px; }
+/* Short accent rule before each section label; draws in when the heading
+   scrolls into view (JS adds .is-in). Static and fully drawn without JS. */
+.section-heading .eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 28px; height: 1px;
+  margin-right: 12px;
+  vertical-align: 0.32em;      /* centred on the caps, not the x-height */
+  background: var(--accent-cyan);
+  transform-origin: 0 50%;
+}
+.motion-ready .section-heading .eyebrow::before {
+  transform: scaleX(0);
+  transition: transform 0.9s var(--ease-out) 0.1s;
+}
+.motion-ready .section-heading.is-in .eyebrow::before { transform: scaleX(1); }
 
 .eyebrow {
   color: var(--accent-cyan);   /* solid fallback — both gradient stops are ≥ AA */
@@ -1182,30 +1198,6 @@ main { position: relative; z-index: 2; }
 }
 .process-step__tags .stack-chip { font-size: 0.62rem; padding: 5px 9px; cursor: default; }
 
-.process-note {
-  margin-top: 22px;
-  padding: 18px 22px;
-  border: 1px dashed rgba(255, 138, 61, 0.35);
-  border-radius: var(--radius-lg);
-  background: var(--ember-glow);
-  color: var(--text-secondary);
-  font-size: var(--fs-body-sm);
-  line-height: 1.6;
-}
-.process-note strong { color: var(--ember); font-weight: 600; }
-.process-note__tag {
-  display: inline-block;
-  margin-right: 10px;
-  padding: 3px 11px;
-  border-radius: 999px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: var(--fs-micro);
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--ember);
-  border: 1px solid rgba(255, 138, 61, 0.4);
-  background: rgba(255, 138, 61, 0.1);
-}
 
 /* ── 18. Certifications ─────────────────────────────────────── */
 .cert-grid {
@@ -1680,98 +1672,72 @@ html.is-loading { overflow: hidden; scrollbar-gutter: stable; }
 }
 @keyframes caret-blink { 50% { opacity: 0; } }
 
-/* ── 21e. Portrait computer-vision overlay ────────────────────── */
-.cv-overlay {
-  position: absolute;
-  inset: 6px;                              /* matches the frame padding */
-  border-radius: calc(var(--radius-xl) - 6px);
+/* ── 21e. Portrait frame: travelling light + one-time sheen ──── */
+/* The frame's 6px gradient ring stays as the static look (no JS, reduced
+   motion). With motion, a soft comet of light circles the ring: an
+   oversized conic-gradient square rotating behind the photo, clipped by the
+   frame. Rotation is a pure transform, so it runs on the compositor. */
+.portrait-frame { overflow: hidden; isolation: isolate; }
+.portrait-frame picture {
+  position: relative;
+  z-index: 1;
   overflow: hidden;
-  pointer-events: none;
+  border-radius: calc(var(--radius-xl) - 6px);
 }
-.cv-scan {
+.portrait-frame::before {
+  content: '';
   position: absolute;
-  left: 0; right: 0; top: 0;
-  height: 34%;
-  background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.12) 80%,
-              rgba(0, 229, 255, 0.75) 99%, transparent 100%);
+  left: 50%; top: 50%;
+  width: 170%;                 /* >= the 4:5 frame's diagonal, so corners never show */
+  aspect-ratio: 1;
+  z-index: 0;
+  pointer-events: none;
+  background: conic-gradient(from 0deg,
+    transparent 0deg 240deg,
+    rgba(0, 229, 255, 0.95) 315deg,
+    rgba(139, 123, 255, 0.9) 345deg,
+    transparent 360deg);
   opacity: 0;
-  transform: translateY(-100%);
+  transform: translate(-50%, -50%) rotate(0deg);
 }
-.motion-ready .cv-overlay.is-on .cv-scan { animation: cv-scan 8s linear infinite; }
+.motion-ready .portrait-frame.is-lit::before {
+  opacity: 1;
+  transition: opacity 0.9s var(--ease-out);
+  animation: frame-orbit 7s linear infinite;
+}
+@keyframes frame-orbit { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+/* One soft sheen across the photo once the intro settles. No fill-mode:
+   both ends sit outside the photo, so nothing stays "active" afterwards. */
+.portrait-frame picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.14) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.motion-ready .portrait-frame.is-lit picture::after {
+  animation: frame-sheen 1.5s var(--ease-in-out) 0.3s;
+}
+@keyframes frame-sheen { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+
+/* Gentle zoom on hover — mouse devices only. */
+.portrait-frame img { transition: transform 0.7s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .hero-portrait:hover .portrait-frame img { transform: scale(1.03); }
+}
+
 /* Every hero loop is REMOVED (not just paused) while the hero is scrolled
    out of view. A paused animation still counts as active, and an active
    transform animation inside <main> makes Chrome assume it overlaps
    everything painted after it, promoting dozens of extra layers for the
    whole page (measured: 35 vs 11 layers mid-page, ~10fps lost at 6x CPU).
-   Loops restart from frame 0 on return, which is invisible. The scan
-   selector must out-rank the `animation` shorthand rule above. */
-.motion-ready .is-offscreen .cv-overlay.is-on .cv-scan,
-.is-offscreen .cv-hud::before,
+   Loops restart from frame 0 on return, which is invisible. The frame
+   selector must out-rank the `animation` rule above. */
+.motion-ready .is-offscreen .portrait-frame.is-lit::before,
 .is-offscreen .status-dot::after,
 .is-offscreen .hero-rotator__window::after { animation: none; }
-@keyframes cv-scan {
-  0%   { transform: translateY(-100%); opacity: 0; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
-  2%   { opacity: 1; }
-  18%  { opacity: 1; }
-  20%  { transform: translateY(300%); opacity: 0; }
-  100% { transform: translateY(300%); opacity: 0; }
-}
-.cv-box {
-  position: absolute;
-  left: 22%; width: 56%;
-  top: 7%;  height: 57%;
-  transition: opacity 0.5s var(--ease-out) 0.85s, transform 0.7s var(--ease-out) 0.85s;
-}
-.cv-corner {
-  position: absolute;
-  width: 18px; height: 18px;
-  border: 0 solid var(--accent-cyan);
-  filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.7));
-}
-.cv-corner--tl { left: 0;  top: 0;    border-left-width: 2px;  border-top-width: 2px;    border-top-left-radius: 6px; }
-.cv-corner--tr { right: 0; top: 0;    border-right-width: 2px; border-top-width: 2px;    border-top-right-radius: 6px; }
-.cv-corner--bl { left: 0;  bottom: 0; border-left-width: 2px;  border-bottom-width: 2px; border-bottom-left-radius: 6px; }
-.cv-corner--br { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; border-bottom-right-radius: 6px; }
-.cv-label {
-  position: absolute;
-  left: -1px; top: calc(100% + 8px);
-  padding: 4px 8px;
-  border: 1px solid rgba(0, 229, 255, 0.5);
-  border-radius: 4px;
-  background: rgba(4, 10, 20, 0.72);
-  color: var(--accent-cyan);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.6rem;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  transition: clip-path 0.6s var(--ease-out) 1.3s;
-  clip-path: inset(0 0 0 0);
-}
-.cv-label b { font-weight: 600; color: #34d399; }
-.cv-hud {
-  position: absolute;
-  left: 12px; top: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.56rem;
-  letter-spacing: 0.18em;
-  color: rgba(238, 244, 255, 0.75);
-  transition: opacity 0.5s ease 0.6s;
-}
-.cv-hud::before {
-  content: '';
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: var(--accent-cyan);
-  box-shadow: 0 0 8px var(--accent-cyan);
-  animation: caret-blink 1.6s steps(1) infinite;
-}
-/* Hidden until the hero intro switches the overlay on (JS only). */
-.motion-ready .cv-overlay:not(.is-on) .cv-box   { opacity: 0; transform: scale(1.14); }
-.motion-ready .cv-overlay:not(.is-on) .cv-label { clip-path: inset(0 100% 0 0); }
-.motion-ready .cv-overlay:not(.is-on) .cv-hud   { opacity: 0; }
 
 /* "Available" status dot — composited ping ring */
 .status-dot {

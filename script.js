@@ -554,10 +554,10 @@ function buildMarquee() {
   }
 }
 
-/* ── 2c. Hero extras — rotating role line + portrait CV overlay ──────────── */
+/* ── 2c. Hero extras — rotating role line + portrait frame light ─────────── */
 
 function initHeroExtras() {
-  const overlay = document.querySelector('.cv-overlay');
+  const frame   = document.querySelector('.portrait-frame');
   const word    = document.getElementById('hero-rotator-word');
   const hero    = document.getElementById('home');
   const WORDS = [
@@ -578,7 +578,8 @@ function initHeroExtras() {
   }
 
   Preloader.done.then(() => {
-    if (overlay) setTimeout(() => overlay.classList.add('is-on'), REDUCE_MOTION ? 0 : 650);
+    // Light the frame once the iris-open intro has settled.
+    if (frame && !REDUCE_MOTION) setTimeout(() => frame.classList.add('is-lit'), 1300);
     if (!word) return;
 
     let i = 0;
@@ -795,14 +796,6 @@ function initAnimations() {
   REVEAL_GROUPS.forEach(sel => {
     document.querySelectorAll(sel).forEach(container => {
       const items = Array.from(container.querySelectorAll(':scope > .reveal'));
-      // The "Currently learning" note trails the process grid as the last
-      // stagger item ON THE SAME trigger. With its own trigger it could settle
-      // while step 04 was still rising 52px into place, transiently overlapping
-      // the card's tags (measured -5.7px at 834w mid-animation).
-      if (sel === '.process-grid') {
-        const note = container.parentElement.querySelector('.process-note');
-        if (note) items.push(note);
-      }
       if (!items.length) return;
       items.forEach(i => grouped.add(i));
       revealFromTo(items,
@@ -817,8 +810,8 @@ function initAnimations() {
     });
   });
 
-  // Leftover reveals not inside a grouped container (e.g. process-note,
-  // references-block, section headings that carry .reveal).
+  // Leftover reveals not inside a grouped container (e.g. references-block,
+  // section headings that carry .reveal).
   document.querySelectorAll('.reveal').forEach(el => {
     if (el.closest('#home') || grouped.has(el)) return; // hero + grouped handled
     revealFromTo(el,
@@ -844,6 +837,30 @@ function initAnimations() {
         scrollTrigger: { trigger: group, start: 'top 92%', once: true },
       });
   });
+
+  // Inner cascades: once a card has started rising, its contents follow in
+  // sequence (bullets, competencies, contact rows, process tags), so every
+  // section reads as one choreographed entrance rather than a single block.
+  // Same trigger as the card, slight delay; one-shot, transform + opacity only.
+  const cascade = (cardSel, itemSel, fromVars, start = 'top 84%') => {
+    document.querySelectorAll(cardSel).forEach(card => {
+      const items = card.querySelectorAll(itemSel);
+      if (!items.length) return;
+      revealFromTo(items, { opacity: 0, ...fromVars }, {
+        x: 0, y: 0, opacity: 1,
+        duration: 0.6,
+        stagger:  0.07,
+        delay:    0.25,
+        ease:     'power3.out',
+        scrollTrigger: { trigger: card, start, once: true },
+      });
+    });
+  };
+  cascade('.tl-entry',      '.tl-bullets li, .exp-card__tag', { x: -14 });
+  cascade('.info-card',     '.competency-list li',           { x: -14 });
+  cascade('.contact-card',  '.contact-row',                  { y: 12 });
+  // Chips carry a CSS transform transition, so they fade only (no transform tween).
+  cascade('.process-step',  '.process-step__tags .stack-chip', {});
 
   // Architecture diagrams draw themselves in: stages rise in sequence, then the
   // connecting arrows stroke themselves left→right (data flowing the pipeline).
@@ -949,7 +966,8 @@ function initMagnetic() {
 /* ── 5e. Timeline rails draw in as each entry arrives ───────────────────── */
 
 function initTimelineRails() {
-  const entries = document.querySelectorAll('.tl-entry');
+  // Timeline rails + section-label accent lines: CSS draws them when .is-in lands.
+  const entries = document.querySelectorAll('.tl-entry, .section-heading');
   if (!entries.length) return;
   if (!('IntersectionObserver' in window)) {
     entries.forEach(e => e.classList.add('is-in'));
