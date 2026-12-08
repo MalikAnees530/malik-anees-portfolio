@@ -22,8 +22,17 @@ const Preloader = (() => {
   const el = document.getElementById('preloader');
   let resolveDone;
   const done = new Promise(r => { resolveDone = r; });
-  let finished = !el;
-  if (!el) { resolveDone(); return { done, isDone: () => true }; }
+  // If this script only got to run after the CSS failsafe (4.5s) has already
+  // faded the overlay out — e.g. a stalled CDN — the visitor is reading the
+  // page. Don't re-lock scrolling or replay the intro behind an invisible
+  // curtain: just clear it.
+  const late = performance.now() > 4000;
+  let finished = !el || late;
+  if (!el || late) {
+    if (el) el.remove();
+    resolveDone();
+    return { done, isDone: () => true };
+  }
 
   const root = document.documentElement;
   root.classList.add('is-loading');
@@ -421,6 +430,9 @@ function buildStackGrid() {
         const show = val === '__all__' || g.dataset.cat === val;
         g.hidden = !show;
       });
+      // The page height just changed: re-measure every ScrollTrigger so
+      // reveals further down don't wait for their old (stale) positions.
+      if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
     });
   }
 }
@@ -439,7 +451,10 @@ function buildFlow(project, pIndex = 0) {
     // reduced-motion users always see it complete. Stroke is a cyan→violet
     // gradient (Phase 4 diagram highlight); id is unique per arrow.
     const gid = `flowgrad-${pIndex}-${i}`;
-    const arrow = i < project.flow.length - 1
+    // Each arrow travels WITH the stage it points to (inside one .flow__step),
+    // so when the diagram wraps, a new row starts with an arrow leading into
+    // its stage and no row ends on an arrow pointing at nothing.
+    const arrow = i > 0
       ? '<span class="flow__arrow" aria-hidden="true">' +
           '<svg viewBox="0 0 24 12" fill="none">' +
             `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0">` +
@@ -451,10 +466,10 @@ function buildFlow(project, pIndex = 0) {
           '</svg>' +
         '</span>'
       : '';
-    return `<div class="flow__stage">
+    return `<div class="flow__step">${arrow}<div class="flow__stage">
         <span class="flow__label">${escapeHTML(stage.title)}</span>
         <div class="flow__nodes${stage.parallel ? ' flow__nodes--parallel' : ''}">${items}</div>
-      </div>${arrow}`;
+      </div></div>`;
   }).join('');
 
   return `<div class="flow" role="img" aria-label="${escapeHTML(aria)}">${stagesHTML}</div>`;
@@ -497,7 +512,7 @@ function buildProjectGrid() {
       <ul class="project-card__bullets" aria-label="Key highlights">
         ${p.bullets.map(b => `<li>${escapeHTML(b)}</li>`).join('\n        ')}
       </ul>
-      <div class="project-card__tags" aria-label="Technologies used">
+      <div class="project-card__tags" role="group" aria-label="Technologies used">
         ${p.tags.map(t => `<span class="project-tag">${escapeHTML(t)}</span>`).join('\n        ')}
       </div>
       <div class="project-card__actions">
@@ -695,7 +710,9 @@ function initAnimations() {
     const words = el.textContent.trim().split(/\s+/);
     el.innerHTML = words
       .map(w =>
-        `<span class="word-wrap" style="display:inline-block;overflow:hidden">` +
+        // padding/negative margin give descenders (p, g, y) room inside the
+        // clip box without changing line spacing (h2 line-height is 0.98).
+        `<span class="word-wrap" style="display:inline-block;overflow:hidden;padding-bottom:.2em;margin-bottom:-.2em">` +
         `<span class="word-inner" style="display:inline-block">${escapeHTML(w)}</span></span>`
       )
       .join(' ');
@@ -722,7 +739,8 @@ function initAnimations() {
   // Char split (hero title). Words are kept unbreakable so wrapping matches
   // the plain text — prevents CLS.
   document.querySelectorAll('[data-split="chars"]').forEach(el => {
-    const words = el.textContent.trim().split(/\s+/);
+    const label = el.textContent.trim().replace(/\s+/g, ' ');
+    const words = label.split(' ');
     el.innerHTML = words
       .map(word => {
         const inner = word.split('')
@@ -731,9 +749,12 @@ function initAnimations() {
             `<span class="char-inner" style="display:inline-block">${escapeHTML(c)}</span></span>`
           )
           .join('');
-        return `<span class="char-word" style="display:inline-block;white-space:nowrap">${inner}</span>`;
+        return `<span class="char-word" aria-hidden="true" style="display:inline-block;white-space:nowrap">${inner}</span>`;
       })
       .join(' ');
+    // One span per letter makes some screen readers spell the name out;
+    // expose the plain text once and hide the visual letters.
+    el.setAttribute('aria-label', label);
 
     if (heroIntro) {
       heroTl.from(el.querySelectorAll('.char-inner'), {
@@ -782,11 +803,27 @@ function initAnimations() {
   // y=52, then snapped into place — visibly clipping whatever sat below them).
   // Explicit end values can't be corrupted. clearProps on complete restores
   // the cards' CSS :hover transform (inline transform would override it).
-  const revealFromTo = (targets, fromVars, toVars) => gsap.fromTo(targets, fromVars, {
-    ...toVars,
-    immediateRender: true,
-    onComplete: () => gsap.set(targets, { clearProps: 'transform,opacity' }),
-  });
+  // Cards and chips carry CSS `transition: transform` for hover. While GSAP
+  // drives transform/opacity every frame, that transition would restart on
+  // each write and smear the motion — so it's switched off for the tween and
+  // handed back (clearProps) once the element has landed.
+  // Slow load (window.load after the 3.2s preloader cap): the page is already
+  // visible, so leave anything currently on screen alone instead of blanking
+  // it and fading it back in. Only content below the fold gets the reveal.
+  const lateStart = Preloader.isDone();
+  const revealFromTo = (targets, fromVars, toVars) => {
+    if (lateStart) {
+      targets = gsap.utils.toArray(targets)
+        .filter(t => t.getBoundingClientRect().top >= window.innerHeight);
+      if (!targets.length) return null;
+    }
+    gsap.set(targets, { transition: 'none' });
+    return gsap.fromTo(targets, fromVars, {
+      ...toVars,
+      immediateRender: true,
+      onComplete: () => gsap.set(targets, { clearProps: 'transform,opacity,transition' }),
+    });
+  };
 
   const grouped = new Set();
   const REVEAL_GROUPS = [
@@ -1020,7 +1057,9 @@ function initMobileMenu() {
     toggle.setAttribute('aria-expanded', String(open));
     toggle.textContent = open ? 'Close' : 'Menu';
     panel.classList.toggle('is-open', open);
-    document.body.style.overflow = open ? 'hidden' : '';
+    // html carries overflow-x:hidden, so body overflow no longer controls the
+    // viewport — lock scrolling on the root element instead.
+    document.documentElement.classList.toggle('nav-open', open);
   };
 
   toggle.addEventListener('click', () => {
