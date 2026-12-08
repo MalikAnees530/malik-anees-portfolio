@@ -133,6 +133,8 @@ async function run() {
       isMobile: !!vp.mobile, hasTouch: !!vp.mobile,
     });
     await page.goto(base, { waitUntil: 'networkidle0', timeout: 60000 });
+    // wait for the loading screen to lift (it removes itself from the DOM)
+    await page.waitForFunction(() => !document.getElementById('preloader'), { timeout: 15000 });
     // let intro/scroll animations settle
     await new Promise((r) => setTimeout(r, 1200));
 

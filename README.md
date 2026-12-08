@@ -15,6 +15,14 @@ straight to Vercel.
   native (no Lenis / scroll-hijacking). All motion is gated behind
   `prefers-reduced-motion`; a safety fallback force-shows every `.reveal` element if
   GSAP fails or motion is reduced.
+- **Loading screen** (`#preloader`): CSS-animated, so it stays smooth while the page
+  loads. JS feeds it real progress (DOM, fonts, portrait, window load) and holds it
+  1.6 s on a first visit, 0.7 s on repeat visits in the same tab, and never longer than
+  3.2 s. A CSS failsafe removes it after 4.5 s even if `script.js` never runs.
+- **Motion layer:** hero intro timeline, rotating role line, portrait "face-ID" scan
+  overlay, skills ribbon, scroll-progress bar (CSS scroll timeline, no JS), timeline
+  rails and pointer-only spotlight/magnetic effects. Decorative loops are removed (not
+  just paused) while off-screen so they cost nothing during scroll.
 - **Self-hosted fonts** (`fonts/`): Space Grotesk (display) + IBM Plex Mono (data/mono).
 - **Vercel** hosting (auto-deploy from `main`). There is no contact form — contact is via
   `mailto:` / `tel:` and profile links.
@@ -25,9 +33,10 @@ straight to Vercel.
 index.html          Single page: #home #about #experience #process #stack
                     #projects #certifications #contact + header/footer + PDF <dialog>
 css/base.css        One consolidated stylesheet. Design tokens live in :root.
-script.js           Vanilla JS ('use strict'). Builds the Stack + Projects grids from the
-                    STACK / PROJECTS data objects; handles reveals, cursor halo, nav spy,
-                    mobile menu, PDF modal, and the reduced-motion fallback.
+script.js           Vanilla JS ('use strict'). Builds the Stack + Projects grids and the
+                    skills ribbon from the STACK / PROJECTS data objects; runs the loading
+                    screen, hero intro, reveals, cursor halo, nav spy, mobile menu, PDF
+                    modal, and the reduced-motion fallback.
 fonts/              6 self-hosted woff2 files.
 images/             profile.jpg/.webp, og-preview.jpg, cert assets.
 scripts/qa.mjs      QA harness (see below).

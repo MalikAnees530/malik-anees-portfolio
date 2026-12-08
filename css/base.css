@@ -34,6 +34,10 @@
   --nav-h:            72px;
   --scroll-pad:       96px;
   --transition:       180ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  /* Motion curves: strong ease-out for entrances/feedback, ease-in-out for
+     on-screen movement (curtain, scan). Linear only for constant motion. */
+  --ease-out:         cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out:      cubic-bezier(0.77, 0, 0.175, 1);
 
   /* Semantic aliases — proof-state colour language.
      signal-cyan = shipped & measured · ember = growing / human / in-progress */
@@ -42,7 +46,7 @@
   --ember-glow:       rgba(255, 138, 61, 0.16);
 
   /* Type scale */
-  --fs-display: clamp(3.4rem, 11vw, 8.4rem);
+  --fs-display: clamp(3.2rem, 9.5vw, 7.2rem);
   --fs-h2:      clamp(1.9rem, 5vw, 3.9rem);
   --fs-h3:      clamp(1.1rem, 2vw, 1.5rem);
   --fs-body:    1rem;
@@ -123,13 +127,17 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  /* First layer = film grain: a static tiled SVG noise baked into this same
+     paint-once layer (a separate fixed overlay cost extra compositing work
+     on every scroll frame). Its alpha (.04) already includes the old 0.55
+     overlay opacity. */
   background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(ellipse at 15% 10%, rgba(0, 229, 255, 0.10) 0%, transparent 38%),
     radial-gradient(ellipse at 85% 8%,  rgba(255, 138, 61, 0.06) 0%, transparent 28%),
     radial-gradient(ellipse at 50% 70%, rgba(0, 120, 200, 0.05) 0%, transparent 50%),
     linear-gradient(180deg, var(--bg-primary) 0%, #050810 100%);
 }
-
 /* Prevent horizontal overflow at every level */
 html, body, main { max-width: 100vw; overflow-x: hidden; }
 
@@ -571,8 +579,8 @@ main { position: relative; z-index: 2; }
 }
 .portrait-frame {
   position: relative;
-  width: min(390px, 90%);
-  aspect-ratio: 3 / 4;
+  width: min(380px, 90%);
+  aspect-ratio: 4 / 5;
   border-radius: var(--radius-xl);
   padding: 6px;
   /* Palette gradient ring + soft dual glow — the portrait is the hero anchor now */
@@ -583,10 +591,12 @@ main { position: relative; z-index: 2; }
     0 0 90px -28px var(--glow-cyan),
     0 0 130px -44px var(--glow-violet);
 }
+.portrait-frame picture { display: block; width: 100%; height: 100%; }
 .portrait-frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 30%;
   border-radius: calc(var(--radius-xl) - 6px);
   filter: saturate(1.04) contrast(1.02);
 }
@@ -627,8 +637,17 @@ main { position: relative; z-index: 2; }
   transition: transform var(--transition), border-color var(--transition),
               background var(--transition), box-shadow var(--transition), color var(--transition);
 }
-.button:hover { transform: translateY(-2px); }
-.button:active { transform: translateY(0); }
+.button {
+  /* `translate` (independent property) carries the magnetic pull on desktop,
+     so it composes with the hover lift / press scale on `transform`. */
+  transition: transform 160ms var(--ease-out), translate 260ms var(--ease-out),
+              border-color var(--transition), background var(--transition),
+              box-shadow var(--transition), color var(--transition);
+}
+@media (hover: hover) and (pointer: fine) {
+  .button:hover { transform: translateY(-2px); }
+}
+.button:active { transform: scale(0.97); }
 
 .button-primary {
   /* cyan→violet gradient (was cyan-only) for a richer primary action */
@@ -906,11 +925,11 @@ main { position: relative; z-index: 2; }
   flex-wrap: wrap;
   gap: 8px;
   padding: 16px;
-  border: 1px solid transparent;
+  /* (Was a gradient-border background whose first layer was a plain colour —
+     invalid CSS, so browsers dropped it and the panel never rendered.) */
+  border: 1px solid rgba(0, 229, 255, 0.14);
   border-radius: var(--radius-md);
-  background:
-    rgba(0, 229, 255, 0.03) padding-box,
-    linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(139, 123, 255, 0.15)) border-box;
+  background: rgba(0, 229, 255, 0.03);
 }
 .flow__stage {
   flex: 1 1 auto;
@@ -1441,6 +1460,426 @@ a.contact-row__value:hover,
   background: #0b101b;
 }
 
+/* ── 21b. Loading screen ────────────────────────────────────────
+   Pure CSS animation (runs off the main thread while the page is still
+   loading). script.js only feeds the counter/bar and lifts the curtain.
+   Failsafe: if script.js never runs, the overlay fades itself out at 4.5s. */
+.preloader { display: none; }
+.js .preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(55% 45% at 50% 44%, rgba(0, 229, 255, 0.08), transparent 72%),
+    #060a13;
+  clip-path: inset(0 0 0 0);
+  animation: pl-failsafe 0.5s ease 4.5s forwards;
+}
+.preloader.is-done {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.8s var(--ease-in-out) 0.12s;
+}
+.preloader::after {                       /* bright edge riding the curtain */
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+  opacity: 0.7;
+}
+.preloader__inner {
+  display: grid;
+  justify-items: center;
+  width: min(320px, 80vw);
+  text-align: center;
+  transition: opacity 0.3s ease, transform 0.45s var(--ease-out);
+}
+.preloader.is-done .preloader__inner { opacity: 0; transform: translateY(-18px); }
+
+.preloader__mark { width: 96px; height: 96px; margin-bottom: 28px; overflow: visible; }
+.pl-hex {
+  stroke: var(--accent-cyan);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+  animation: pl-draw 1s var(--ease-in-out) 0.05s forwards;
+}
+.pl-edges line {
+  stroke: rgba(0, 229, 255, 0.38);
+  stroke-width: 1;
+  stroke-dasharray: 52;
+  stroke-dashoffset: 52;
+  animation: pl-draw 0.45s var(--ease-out) forwards;
+}
+.pl-edges line:nth-child(1) { animation-delay: 0.55s; }
+.pl-edges line:nth-child(2) { animation-delay: 0.61s; }
+.pl-edges line:nth-child(3) { animation-delay: 0.67s; }
+.pl-edges line:nth-child(4) { animation-delay: 0.73s; }
+.pl-edges line:nth-child(5) { animation-delay: 0.79s; }
+.pl-edges line:nth-child(6) { animation-delay: 0.85s; }
+.pl-nodes circle {
+  fill: #060a13;
+  stroke: var(--accent-cyan);
+  stroke-width: 1.6;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pl-node 0.4s var(--ease-out) forwards;
+}
+.pl-nodes circle:nth-child(1) { animation-delay: 0.10s; }
+.pl-nodes circle:nth-child(2) { animation-delay: 0.24s; }
+.pl-nodes circle:nth-child(3) { animation-delay: 0.38s; }
+.pl-nodes circle:nth-child(4) { animation-delay: 0.52s; }
+.pl-nodes circle:nth-child(5) { animation-delay: 0.66s; }
+.pl-nodes circle:nth-child(6) { animation-delay: 0.80s; }
+.pl-core {
+  fill: var(--accent-cyan);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pl-pulse 1.3s ease-in-out 0.9s infinite;
+}
+.preloader__name,
+.preloader__role,
+.preloader__meter,
+.preloader__bar {
+  opacity: 0;
+  animation: pl-rise 0.6s var(--ease-out) forwards;
+}
+.preloader__name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  margin-right: -0.34em;                  /* optically centre tracked caps */
+  animation-delay: 0.3s;
+}
+.preloader__name span { color: var(--accent-cyan); }
+.preloader__role {
+  margin-top: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  animation-delay: 0.4s;
+}
+.preloader__meter {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  margin-top: 30px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  animation-delay: 0.5s;
+}
+.preloader__count {
+  color: var(--accent-cyan);
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch;
+  text-align: right;
+}
+.preloader__bar {
+  width: 100%;
+  height: 2px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  animation-delay: 0.5s;
+}
+.preloader__bar span {
+  display: block;
+  height: 100%;
+  background: var(--grad-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.2s var(--ease-out);
+}
+@keyframes pl-draw   { to { stroke-dashoffset: 0; } }
+@keyframes pl-node   { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes pl-pulse  { 0%, 100% { opacity: 0.5; transform: scale(0.82); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes pl-rise   { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pl-failsafe { to { opacity: 0; visibility: hidden; } }
+
+html.is-loading { overflow: hidden; scrollbar-gutter: stable; }
+
+/* ── 21c. Scroll progress (bottom edge of the header) ───────────
+   Driven by a CSS scroll timeline, so it runs on the compositor with
+   no scroll listener or layout reads. It sits outside the header so
+   the header's backdrop blur never has to repaint for it. Browsers
+   without scroll timelines simply don't show it. */
+.scroll-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    position: fixed;
+    left: 0; right: 0;
+    top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) - 2px);
+    height: 2px;
+    z-index: 101;
+    pointer-events: none;
+    background: var(--grad-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    animation: scroll-progress-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes scroll-progress-grow { to { transform: scaleX(1); } }
+}
+
+/* ── 21d. Hero rotating line ──────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.hero-rotator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.38em;
+  margin-top: 20px;
+  font-size: clamp(1.12rem, 2.4vw, 1.6rem);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--text-secondary);
+}
+.hero-rotator__window {
+  display: inline-flex;
+  align-items: baseline;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.hero-rotator__word {
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--accent-cyan);
+}
+.hero-rotator__window::after {          /* terminal caret */
+  content: '';
+  align-self: center;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 5px;
+  background: var(--accent-cyan);
+  animation: caret-blink 1.05s steps(1) infinite;
+}
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+/* ── 21e. Portrait computer-vision overlay ────────────────────── */
+.cv-overlay {
+  position: absolute;
+  inset: 6px;                              /* matches the frame padding */
+  border-radius: calc(var(--radius-xl) - 6px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.cv-scan {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 34%;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.12) 80%,
+              rgba(0, 229, 255, 0.75) 99%, transparent 100%);
+  opacity: 0;
+  transform: translateY(-100%);
+}
+.motion-ready .cv-overlay.is-on .cv-scan { animation: cv-scan 8s linear infinite; }
+/* Every hero loop is REMOVED (not just paused) while the hero is scrolled
+   out of view. A paused animation still counts as active, and an active
+   transform animation inside <main> makes Chrome assume it overlaps
+   everything painted after it, promoting dozens of extra layers for the
+   whole page (measured: 35 vs 11 layers mid-page, ~10fps lost at 6x CPU).
+   Loops restart from frame 0 on return, which is invisible. The scan
+   selector must out-rank the `animation` shorthand rule above. */
+.motion-ready .is-offscreen .cv-overlay.is-on .cv-scan,
+.is-offscreen .cv-hud::before,
+.is-offscreen .status-dot::after,
+.is-offscreen .hero-rotator__window::after { animation: none; }
+@keyframes cv-scan {
+  0%   { transform: translateY(-100%); opacity: 0; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+  2%   { opacity: 1; }
+  18%  { opacity: 1; }
+  20%  { transform: translateY(300%); opacity: 0; }
+  100% { transform: translateY(300%); opacity: 0; }
+}
+.cv-box {
+  position: absolute;
+  left: 22%; width: 56%;
+  top: 7%;  height: 57%;
+  transition: opacity 0.5s var(--ease-out) 0.85s, transform 0.7s var(--ease-out) 0.85s;
+}
+.cv-corner {
+  position: absolute;
+  width: 18px; height: 18px;
+  border: 0 solid var(--accent-cyan);
+  filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.7));
+}
+.cv-corner--tl { left: 0;  top: 0;    border-left-width: 2px;  border-top-width: 2px;    border-top-left-radius: 6px; }
+.cv-corner--tr { right: 0; top: 0;    border-right-width: 2px; border-top-width: 2px;    border-top-right-radius: 6px; }
+.cv-corner--bl { left: 0;  bottom: 0; border-left-width: 2px;  border-bottom-width: 2px; border-bottom-left-radius: 6px; }
+.cv-corner--br { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; border-bottom-right-radius: 6px; }
+.cv-label {
+  position: absolute;
+  left: -1px; top: calc(100% + 8px);
+  padding: 4px 8px;
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  border-radius: 4px;
+  background: rgba(4, 10, 20, 0.72);
+  color: var(--accent-cyan);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transition: clip-path 0.6s var(--ease-out) 1.3s;
+  clip-path: inset(0 0 0 0);
+}
+.cv-label b { font-weight: 600; color: #34d399; }
+.cv-hud {
+  position: absolute;
+  left: 12px; top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  color: rgba(238, 244, 255, 0.75);
+  transition: opacity 0.5s ease 0.6s;
+}
+.cv-hud::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px var(--accent-cyan);
+  animation: caret-blink 1.6s steps(1) infinite;
+}
+/* Hidden until the hero intro switches the overlay on (JS only). */
+.motion-ready .cv-overlay:not(.is-on) .cv-box   { opacity: 0; transform: scale(1.14); }
+.motion-ready .cv-overlay:not(.is-on) .cv-label { clip-path: inset(0 100% 0 0); }
+.motion-ready .cv-overlay:not(.is-on) .cv-hud   { opacity: 0; }
+
+/* "Available" status dot — composited ping ring */
+.status-dot {
+  position: relative;
+  display: inline-block;
+  width: 7px; height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  vertical-align: 1px;
+}
+.status-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: status-ping 2.2s var(--ease-out) infinite;
+}
+@keyframes status-ping {
+  0%       { transform: scale(1);   opacity: 0.7; }
+  70%,100% { transform: scale(2.8); opacity: 0; }
+}
+
+/* ── 21f. Tech ribbon (marquee) ───────────────────────────────── */
+.marquee {
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(12px, 3vw, 32px);
+  padding: 20px 0;
+  border-block: 1px solid var(--line-soft);
+  background: rgba(8, 13, 23, 0.5);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 60s linear infinite;
+}
+.marquee__group { display: flex; flex-shrink: 0; }
+.marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1em;
+  padding-right: 1.1em;
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.marquee__item::after {
+  content: '';
+  width: 6px; height: 6px;
+  transform: rotate(45deg);
+  background: var(--accent-cyan);
+  opacity: 0.6;
+}
+@keyframes marquee-scroll { to { transform: translateX(-50%); } }
+/* Off screen: removed rather than paused, for the same layer reason as the
+   hero loops (21e). It restarts out of sight, so the jump never shows. */
+.marquee.is-offscreen .marquee__track { animation: none; }
+@media (hover: hover) and (pointer: fine) {
+  .marquee:hover .marquee__track { animation-play-state: paused; }
+}
+
+/* ── 21g. Cursor spotlight on cards (mouse devices only) ──────── */
+@media (hover: hover) and (pointer: fine) {
+  .info-card, .stack-group, .project-card, .cert-card, .contact-card,
+  .exp-card, .tl-body, .process-step, .ref-card {
+    position: relative;
+    isolation: isolate;
+  }
+  .info-card::before, .stack-group::before, .project-card::before, .cert-card::before,
+  .contact-card::before, .exp-card::before, .tl-body::before, .process-step::before,
+  .ref-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(0, 229, 255, 0.10), transparent 45%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .info-card:hover::before, .stack-group:hover::before, .project-card:hover::before,
+  .cert-card:hover::before, .contact-card:hover::before, .exp-card:hover::before,
+  .tl-body:hover::before, .process-step:hover::before, .ref-card:hover::before { opacity: 1; }
+}
+
+/* Phones: the rotating phrase always takes its own line, so swapping a long
+   word for a short one never re-wraps the copy below it. */
+@media (max-width: 640px) {
+  .hero-rotator__window { flex-basis: 100%; }
+  .marquee { padding: 14px 0; }
+}
+
+/* ── 21h. Timeline rails draw in as each entry arrives ────────── */
+.motion-ready .tl-rail::before {
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1.1s var(--ease-out) 0.25s;
+}
+.motion-ready .tl-entry.is-in .tl-rail::before { transform: scaleY(1); }
+
 /* ── 22. Reveal Animation Baseline ─────────────────────────── */
 html:not(.js) .reveal { opacity: 1; transform: none; }
 
@@ -1479,6 +1918,9 @@ html:not(.js) .reveal { opacity: 1; transform: none; }
   }
   .hero-portrait { order: -1; align-items: flex-start; }
   .portrait-frame { width: min(300px, 74%); }
+  /* Caption follows the left-aligned column instead of centring its two
+     lines against each other (which lined up with neither the frame nor the text). */
+  .hero-portrait figcaption { align-items: flex-start; text-align: left; padding-left: 4px; }
   /* Texture even lighter and re-centred now the layout is single-column */
   .hero-topo { opacity: 0.11; width: min(560px, 98%); right: -16%; }
 

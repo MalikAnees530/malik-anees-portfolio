@@ -9,6 +9,109 @@
 document.documentElement.classList.add('js');
 
 const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Mouse-driven flourishes (spotlight, magnetic buttons) only on real pointers.
+const FINE_POINTER  = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/* ── 0b. Loading screen controller ──────────────────────────────────────── */
+// The overlay itself is CSS-animated (smooth even while the main thread is
+// busy loading). This only reports real progress — DOM parsed, fonts ready,
+// portrait decoded, window load — eased so the counter never jumps, then lifts
+// the curtain. A minimum on-screen time lets the logo finish drawing; the
+// cap (3.2s) means a slow network never traps anyone behind it.
+const Preloader = (() => {
+  const el = document.getElementById('preloader');
+  let resolveDone;
+  const done = new Promise(r => { resolveDone = r; });
+  let finished = !el;
+  if (!el) { resolveDone(); return { done, isDone: () => true }; }
+
+  const root = document.documentElement;
+  root.classList.add('is-loading');
+
+  // Repeat visits in the same tab session get a shorter intro.
+  let repeat = false;
+  try {
+    repeat = sessionStorage.getItem('pl-seen') === '1';
+    sessionStorage.setItem('pl-seen', '1');
+  } catch (e) { /* storage blocked — treat as first visit */ }
+
+  const MIN = REDUCE_MOTION ? 250 : (repeat ? 700 : 1600);
+  const MAX = 3200;
+  const start = performance.now();
+  const countEl  = document.getElementById('pl-count');
+  const barEl    = document.getElementById('pl-bar');
+  const statusEl = document.getElementById('pl-status');
+  const STATUSES = [
+    [0,   'Loading vision models'],
+    [35,  'Warming up LLM tools'],
+    [70,  'Rendering portfolio'],
+    [100, 'Ready'],
+  ];
+
+  const marks = { dom: false, fonts: false, img: false, load: false };
+  const mark = k => { marks[k] = true; };
+  if (document.readyState !== 'loading') mark('dom');
+  else document.addEventListener('DOMContentLoaded', () => mark('dom'), { once: true });
+  if (document.readyState === 'complete') mark('load');
+  else window.addEventListener('load', () => mark('load'), { once: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => mark('fonts'));
+  else mark('fonts');
+  const img = document.querySelector('.portrait-frame img');
+  if (!img || img.complete) mark('img');
+  else {
+    img.addEventListener('load',  () => mark('img'), { once: true });
+    img.addEventListener('error', () => mark('img'), { once: true });
+  }
+
+  let shown = 0, lastInt = -1, lastStatus = '';
+  const render = pct => {
+    const n = Math.round(pct);
+    if (n !== lastInt) {
+      lastInt = n;
+      if (countEl) countEl.textContent = n;
+      if (barEl) barEl.style.transform = `scaleX(${(pct / 100).toFixed(3)})`;
+      let status = STATUSES[0][1];
+      for (const [at, label] of STATUSES) if (n >= at) status = label;
+      if (status !== lastStatus && statusEl) { lastStatus = status; statusEl.textContent = status; }
+    }
+  };
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    render(100);
+    setTimeout(() => {
+      el.classList.add('is-done');
+      root.classList.remove('is-loading');
+      // Start the hero intro while the curtain is still lifting — the two
+      // motions overlap into one continuous reveal.
+      setTimeout(resolveDone, REDUCE_MOTION ? 0 : 280);
+      const remove = () => el.remove();
+      el.addEventListener('transitionend', e => { if (e.target === el) remove(); });
+      setTimeout(remove, 1400);
+    }, REDUCE_MOTION ? 0 : 160);
+  };
+
+  const tick = now => {
+    if (finished) return;
+    // rAF timestamps are frame-start times and can precede `start` — clamp.
+    const elapsed = Math.max(0, now - start);
+    const real = (marks.dom + marks.fonts + marks.img + marks.load) * 25;
+    const timeCap = Math.min(1, elapsed / MIN) * 100;
+    const target = elapsed >= MAX ? 100 : Math.min(real, timeCap);
+    shown += (target - shown) * 0.2;
+    if (target - shown < 0.6) shown = target;
+    shown = Math.min(100, Math.max(0, shown));
+    render(shown);
+    if (shown >= 100) finish();
+    else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  // Background tabs pause rAF — make sure the overlay still clears.
+  setTimeout(finish, MAX + 500);
+
+  return { done, isDone: () => finished };
+})();
 
 // Security utility to prevent XSS injection
 function escapeHTML(str) {
@@ -409,6 +512,108 @@ function buildProjectGrid() {
   grid.setAttribute('aria-busy', 'false');
 }
 
+/* ── 2b. Tech ribbon — built from STACK so it only ever lists CV-backed skills ── */
+
+function buildMarquee() {
+  const track = document.getElementById('marquee-track');
+  if (!track) return;
+  // Headline skills only (a shorter track = a smaller moving layer). Filtered
+  // against STACK so the ribbon can never show a skill the CV doesn't back.
+  const HIGHLIGHTS = [
+    'PyTorch', 'TensorFlow Lite', 'OpenCV', 'MediaPipe', 'YOLO11 / YOLOv4-tiny',
+    'InsightFace ArcFace', 'DINOv2', 'LLM Tool Calling', 'OpenAI API', 'Groq · Llama 3.3',
+    'Vector Search · Qdrant', 'Python', 'Kotlin', 'TypeScript', 'FastAPI', 'Flask',
+    'Next.js', 'PostgreSQL', 'Jetpack Compose', 'CameraX', 'Docker', 'Playwright',
+    'GitHub Actions',
+  ];
+  const known = new Set(STACK.filter(item => !item.learning).map(item => item.label));
+  const labels = HIGHLIGHTS.filter(label => known.has(label));
+  const makeGroup = () => {
+    const g = document.createElement('div');
+    g.className = 'marquee__group';
+    labels.forEach(label => {
+      const span = document.createElement('span');
+      span.className = 'marquee__item';
+      span.textContent = label;
+      g.appendChild(span);
+    });
+    return g;
+  };
+  // Two identical groups: translating the track by -50% loops seamlessly.
+  track.append(makeGroup(), makeGroup());
+  // Constant ~48px/s whatever the list length (linear: constant motion).
+  const half = track.scrollWidth / 2;
+  if (half > 0) track.style.animationDuration = `${Math.round(half / 48)}s`;
+
+  // Only animate while on screen — costs nothing while you scroll elsewhere.
+  const marquee = track.parentElement;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      marquee.classList.toggle('is-offscreen', !entry.isIntersecting);
+    }).observe(marquee);
+  }
+}
+
+/* ── 2c. Hero extras — rotating role line + portrait CV overlay ──────────── */
+
+function initHeroExtras() {
+  const overlay = document.querySelector('.cv-overlay');
+  const word    = document.getElementById('hero-rotator-word');
+  const hero    = document.getElementById('home');
+  const WORDS = [
+    'computer vision systems',
+    'LLM applications',
+    'on-device AI models',
+    'full-stack products',
+    'Android apps',
+  ];
+
+  // Pause the decorative loops whenever the hero is off-screen.
+  let heroVisible = true;
+  if (hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      hero.classList.toggle('is-offscreen', !heroVisible);
+    }).observe(hero);
+  }
+
+  Preloader.done.then(() => {
+    if (overlay) setTimeout(() => overlay.classList.add('is-on'), REDUCE_MOTION ? 0 : 650);
+    if (!word) return;
+
+    let i = 0;
+    const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
+    const EASE_OUT    = 'cubic-bezier(0.23, 1, 0.32, 1)';
+    const swap = async () => {
+      if (heroVisible && !document.hidden) {
+        i = (i + 1) % WORDS.length;
+        if (REDUCE_MOTION || typeof word.animate !== 'function') {
+          word.textContent = WORDS[i];
+        } else {
+          // Transform + opacity only, so both halves run on the compositor
+          // (a blur filter here forced main-thread paints on every swap).
+          const out = word.animate(
+            [{ transform: 'translateY(0)', opacity: 1 },
+             { transform: 'translateY(-70%)', opacity: 0 }],
+            { duration: 260, easing: EASE_IN_OUT, fill: 'forwards' });
+          try { await out.finished; } catch (e) { /* cancelled */ }
+          word.textContent = WORDS[i];
+          // The entry ends on the element's natural state, so it needs no fill;
+          // cancelling the held exit in the same task avoids any flash and
+          // leaves no finished animation pinning a compositor layer.
+          word.animate(
+            [{ transform: 'translateY(70%)', opacity: 0 },
+             { transform: 'translateY(0)', opacity: 1 }],
+            { duration: 480, easing: EASE_OUT });
+          out.cancel();
+        }
+      }
+      setTimeout(swap, REDUCE_MOTION ? 3600 : 2600);
+    };
+    setTimeout(swap, 2800);
+  });
+}
+
 /* ── 3. Hero Texture Parallax — subtle pointer drift on the contour layer ── */
 
 function initHeroParallax() {
@@ -479,6 +684,11 @@ function initAnimations() {
   if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
   gsap.registerPlugin(ScrollTrigger);
 
+  // If a slow network forced the loading screen up before GSAP arrived, the
+  // hero is already on screen — don't hide it again just to replay an intro.
+  const heroIntro = !Preloader.isDone();
+  const heroTl = gsap.timeline({ paused: true });
+
   // Word split (headings / eyebrows).
   document.querySelectorAll('[data-split="words"]').forEach(el => {
     const words = el.textContent.trim().split(/\s+/);
@@ -489,20 +699,27 @@ function initAnimations() {
       )
       .join(' ');
 
-    const inHero = !!el.closest('#home');
-    gsap.from(el.querySelectorAll('.word-inner'), {
+    const inner = el.querySelectorAll('.word-inner');
+    if (el.closest('#home')) {
+      if (heroIntro) {
+        heroTl.from(inner, {
+          yPercent: 105, opacity: 0, duration: 0.6, stagger: 0.035, ease: 'power3.out',
+        }, 0);
+      }
+      return;
+    }
+    gsap.from(inner, {
       yPercent: 105,
       opacity:   0,
       duration:  0.55,
       stagger:   0.035,
       ease:      'power3.out',
-      delay:     inHero ? 0.05 : 0,
-      scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 92%', once: true },
+      scrollTrigger: { trigger: el, start: 'top 92%', once: true },
     });
   });
 
-  // Char split (hero title) — resolves after the graph begins converging.
-  // Words are kept unbreakable so wrapping matches the plain text — prevents CLS.
+  // Char split (hero title). Words are kept unbreakable so wrapping matches
+  // the plain text — prevents CLS.
   document.querySelectorAll('[data-split="chars"]').forEach(el => {
     const words = el.textContent.trim().split(/\s+/);
     el.innerHTML = words
@@ -517,23 +734,39 @@ function initAnimations() {
       })
       .join(' ');
 
-    gsap.from(el.querySelectorAll('.char-inner'), {
-      yPercent: 110,
-      rotateX:   40,
-      opacity:    0,
-      duration:   0.7,
-      stagger:   0.03,
-      ease:      'expo.out',
-      delay:     0.15,
-    });
+    if (heroIntro) {
+      heroTl.from(el.querySelectorAll('.char-inner'), {
+        yPercent: 110, rotateX: 40, opacity: 0,
+        duration: 0.9, stagger: 0.03, ease: 'expo.out',
+      }, 0.08);
+    }
   });
 
-  // Staged hero UI fade — sequenced after the title.
-  const heroReveals = Array.from(document.querySelectorAll('#home .reveal'));
-  if (heroReveals.length) {
-    gsap.set(heroReveals, { opacity: 0, y: 24 });
-    gsap.to(heroReveals, {
-      opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: 'power3.out', delay: 0.5,
+  if (heroIntro) {
+    // Copy, rotating line and actions rise in after the name starts resolving.
+    const heroReveals = Array.from(document.querySelectorAll('#home .hero-copy .reveal'));
+    if (heroReveals.length) {
+      heroTl.fromTo(heroReveals,
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.75, stagger: 0.08, ease: 'power3.out', immediateRender: true },
+        0.35);
+    }
+    // Portrait opens from a rounded clip, like a camera iris.
+    const portrait = document.querySelector('#home .hero-portrait');
+    const frame = portrait && portrait.querySelector('.portrait-frame');
+    if (portrait && frame) {
+      heroTl.fromTo(portrait, { opacity: 0 }, { opacity: 1, duration: 0.5, immediateRender: true }, 0.2);
+      heroTl.fromTo(frame,
+        { clipPath: 'inset(14% 14% 14% 14% round 28px)', scale: 1.06 },
+        { clipPath: 'inset(0% 0% 0% 0% round 28px)', scale: 1,
+          duration: 1.2, ease: 'expo.out', immediateRender: true,
+          onComplete: () => gsap.set(frame, { clearProps: 'clipPath,transform' }) },
+        0.2);
+    }
+    Preloader.done.then(() => heroTl.play());
+  } else {
+    document.querySelectorAll('#home .reveal').forEach(el => {
+      el.style.opacity = '1'; el.style.transform = 'none';
     });
   }
 
@@ -665,6 +898,73 @@ function initCardTilt() {
   });
 }
 
+/* ── 5c. Cursor spotlight on cards (mouse only) ────────────────────────── */
+
+function initSpotlight() {
+  if (!FINE_POINTER) return;
+  const SEL = '.info-card, .stack-group, .project-card, .cert-card, .contact-card, ' +
+              '.exp-card, .tl-body, .process-step, .ref-card';
+  let raf = null, last = null;
+  document.addEventListener('pointermove', e => {
+    last = e;
+    if (raf !== null) return;
+    raf = requestAnimationFrame(() => {
+      raf = null;
+      const card = last.target instanceof Element ? last.target.closest(SEL) : null;
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${Math.round(last.clientX - r.left)}px`);
+      card.style.setProperty('--my', `${Math.round(last.clientY - r.top)}px`);
+    });
+  }, { passive: true });
+}
+
+/* ── 5d. Magnetic buttons (mouse only, motion allowed) ──────────────────── */
+
+function initMagnetic() {
+  if (!FINE_POINTER || REDUCE_MOTION) return;
+  document.querySelectorAll('.hero-actions .button').forEach(btn => {
+    let rect = null, raf = null, lx = 0, ly = 0;
+    // Measure once on entry, before any pull is applied, so the button's own
+    // offset never feeds back into the calculation.
+    btn.addEventListener('pointerenter', () => { btn.style.translate = ''; rect = btn.getBoundingClientRect(); });
+    btn.addEventListener('pointermove', e => {
+      lx = e.clientX; ly = e.clientY;
+      if (raf !== null || !rect) return;
+      raf = requestAnimationFrame(() => {
+        raf = null;
+        const dx = lx - (rect.left + rect.width / 2);
+        const dy = ly - (rect.top + rect.height / 2);
+        btn.style.translate = `${(dx * 0.2).toFixed(1)}px ${(dy * 0.32).toFixed(1)}px`;
+      });
+    });
+    btn.addEventListener('pointerleave', () => {
+      if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+      rect = null;
+      btn.style.translate = '';
+    });
+  });
+}
+
+/* ── 5e. Timeline rails draw in as each entry arrives ───────────────────── */
+
+function initTimelineRails() {
+  const entries = document.querySelectorAll('.tl-entry');
+  if (!entries.length) return;
+  if (!('IntersectionObserver' in window)) {
+    entries.forEach(e => e.classList.add('is-in'));
+    return;
+  }
+  const io = new IntersectionObserver(list => {
+    list.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-in');
+      io.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -12% 0px' });
+  entries.forEach(e => io.observe(e));
+}
+
 /* ── 6. Nav Spy ─────────────────────────────────────────────────────────── */
 
 function initNavSpy() {
@@ -771,24 +1071,33 @@ function initHeaderScroll() {
   const header = document.querySelector('.site-header');
   if (!header) return;
 
+  // The scroll-progress bar is pure CSS (scroll timeline), so this handler
+  // only flips one class, and only when the state actually changes.
   let ticking = false;
+  let scrolled = null;
+  const update = () => {
+    const next = window.scrollY > 24;
+    if (next !== scrolled) header.classList.toggle('is-scrolled', (scrolled = next));
+    ticking = false;
+  };
   window.addEventListener('scroll', () => {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(() => {
-      header.classList.toggle('is-scrolled', window.scrollY > 24);
-      ticking = false;
-    });
+    requestAnimationFrame(update);
   }, { passive: true });
+  update();
 }
 
 /* ── 10. Boot & Safety Fallbacks ────────────────────────────────────────── */
 
 function boot() {
   document.body.classList.add('is-ready');
+  // script.js is running: CSS may now hide things it knows JS will reveal.
+  document.documentElement.classList.add('motion-ready');
 
   buildStackGrid();
   buildProjectGrid();
+  buildMarquee();
 
   const afterLoad = () => {
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !REDUCE_MOTION) {
@@ -816,6 +1125,10 @@ function boot() {
   initPdfModal();
   initHeaderScroll();
   initCardTilt();
+  initHeroExtras();
+  initSpotlight();
+  initMagnetic();
+  initTimelineRails();
 }
 
 if (document.readyState === 'loading') {

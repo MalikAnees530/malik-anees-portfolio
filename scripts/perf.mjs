@@ -108,7 +108,9 @@ async function run() {
     const t0 = Date.now();
     await page.goto(base, { waitUntil: 'load', timeout: 120000 });
     const loadMs = Date.now() - t0;
-    await new Promise((r) => setTimeout(r, 1500)); // let hero intro settle
+    // wait for the loading screen to lift, then let the hero intro settle
+    await page.waitForFunction(() => !document.getElementById('preloader'), { timeout: 30000 });
+    await new Promise((r) => setTimeout(r, 1500));
 
     const loadMetrics = await page.metrics();
 

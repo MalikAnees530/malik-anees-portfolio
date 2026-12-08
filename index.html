@@ -45,6 +45,9 @@
   </script>
 
   <style>html, body { background-color: #080d17; }</style>
+  <!-- Flag JS before first paint: the loading screen and reveal states only
+       exist for JS visitors, so no-JS visitors never see a stuck overlay. -->
+  <script>document.documentElement.classList.add('js');</script>
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23080d17'/%3E%3Cpolygon points='50,15 85,35 85,65 50,85 15,65 15,35' fill='none' stroke='%2300e5ff' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%2300e5ff'/%3E%3C/svg%3E" />
 
@@ -61,6 +64,41 @@
 <body>
 
   <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Loading screen — CSS-animated so it stays smooth while the page loads.
+       script.js drives the progress and lifts it; a CSS failsafe hides it
+       after 4.5s if script.js never runs. Decorative: hidden from screen readers. -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__inner">
+      <svg class="preloader__mark" viewBox="0 0 120 120" fill="none">
+        <g class="pl-edges">
+          <line x1="60" y1="60" x2="60"    y2="10" />
+          <line x1="60" y1="60" x2="103.3" y2="35" />
+          <line x1="60" y1="60" x2="103.3" y2="85" />
+          <line x1="60" y1="60" x2="60"    y2="110" />
+          <line x1="60" y1="60" x2="16.7"  y2="85" />
+          <line x1="60" y1="60" x2="16.7"  y2="35" />
+        </g>
+        <polygon class="pl-hex" points="60,10 103.3,35 103.3,85 60,110 16.7,85 16.7,35" />
+        <g class="pl-nodes">
+          <circle cx="60"    cy="10"  r="3.4" />
+          <circle cx="103.3" cy="35"  r="3.4" />
+          <circle cx="103.3" cy="85"  r="3.4" />
+          <circle cx="60"    cy="110" r="3.4" />
+          <circle cx="16.7"  cy="85"  r="3.4" />
+          <circle cx="16.7"  cy="35"  r="3.4" />
+        </g>
+        <circle class="pl-core" cx="60" cy="60" r="8" />
+      </svg>
+      <p class="preloader__name">Malik <span>Anees</span> Ahmed</p>
+      <p class="preloader__role">AI Engineer</p>
+      <div class="preloader__meter">
+        <span class="preloader__status" id="pl-status">Loading vision models</span>
+        <span class="preloader__count"><span id="pl-count">0</span>%</span>
+      </div>
+      <div class="preloader__bar"><span id="pl-bar"></span></div>
+    </div>
+  </div>
 
   <div class="bg-grid" aria-hidden="true"></div>
 
@@ -101,6 +139,7 @@
 
     </nav>
   </header>
+  <div class="scroll-progress" aria-hidden="true"></div>
 
   <main id="main-content">
 
@@ -143,6 +182,14 @@
 
         <h1 class="hero-title" id="hero-name" data-split="chars">Malik Anees Ahmed</h1>
 
+        <p class="hero-rotator reveal">
+          <span class="sr-only">I build computer vision systems, LLM applications, on-device AI
+            models, full-stack products and Android apps.</span>
+          <span class="hero-rotator__lead" aria-hidden="true">I build</span>
+          <span class="hero-rotator__window" aria-hidden="true"><span
+            class="hero-rotator__word" id="hero-rotator-word">computer vision systems</span></span>
+        </p>
+
         <p class="hero-description reveal">
           I'm an AI engineer in Islamabad who turns models into products people actually use.
           In six months at <strong>Trickle Up (UK)</strong> I shipped three of them — an AI
@@ -160,8 +207,7 @@
             class="button button-primary button-resume"
             href="Malik_Anees_Resume.pdf"
             download
-            aria-label="Download Malik Anees Ahmed resume as PDF"
-          >⬇ Download Resume</a>
+          ><span aria-hidden="true">⬇</span> Download Resume<span class="sr-only"> (PDF)</span></a>
           <a
             class="button button-primary"
             href="mailto:malikaneesahmed530@gmail.com"
@@ -189,18 +235,33 @@
             <img
               src="images/profile.jpg"
               alt="Portrait of Malik Anees Ahmed, AI Engineer based in Islamabad"
-              width="720" height="960"
+              width="512" height="512"
               loading="eager" fetchpriority="high"
               decoding="async"
             />
           </picture>
+          <!-- Computer-vision overlay: a one-time scan, then a face-detection box -->
+          <div class="cv-overlay" aria-hidden="true">
+            <span class="cv-scan"></span>
+            <span class="cv-box">
+              <i class="cv-corner cv-corner--tl"></i><i class="cv-corner cv-corner--tr"></i>
+              <i class="cv-corner cv-corner--bl"></i><i class="cv-corner cv-corner--br"></i>
+              <span class="cv-label">face_id · malik_anees <b>✓</b></span>
+            </span>
+            <span class="cv-hud">CAM_01 · AI ENGINEER</span>
+          </div>
         </div>
         <figcaption>
           <span class="portrait-loc">Islamabad, PK</span>
-          <span class="portrait-open">Open to AI / Computer Vision roles</span>
+          <span class="portrait-open"><i class="status-dot" aria-hidden="true"></i>Open to AI / Computer Vision roles</span>
         </figcaption>
       </figure>
     </section>
+
+    <!-- Tech ribbon — filled from the STACK data in script.js (decorative) -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track" id="marquee-track"></div>
+    </div>
 
     <section id="about" class="section" aria-labelledby="about-heading">
       <div class="section-heading">
